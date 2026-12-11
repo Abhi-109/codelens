@@ -388,11 +388,78 @@
 
 /* --- Tree and graph ------------------------------------------------------- */
 
+.ds-tree-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
 .ds-tree,
 .ds-graph {
   width: 100%;
   max-height: 360px;
   height: auto;
+}
+
+/* AVL bookkeeping, printed from the stored heights rather than recomputed. */
+.ds-tree-node text.ds-node-height,
+.ds-tree-node text.ds-node-balance {
+  fill: var(--text);
+  font: 600 10px var(--mono);
+}
+
+.ds-tree-node text.ds-node-balance.is-unbalanced {
+  fill: var(--danger);
+  font-weight: 700;
+}
+
+/* The role legend lists only the roles present in this frame. The border shape
+   repeats the role, so the meaning never rests on colour alone. */
+.ds-tree-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.ds-role {
+  padding: 1px 8px;
+  border: 1.5px solid;
+  border-radius: 999px;
+  font: 600 11px var(--mono);
+}
+
+.ds-role-z {
+  border-width: 3px;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.ds-role-y {
+  border-style: dashed;
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.ds-role-x {
+  border-style: dotted;
+  border-width: 2px;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.ds-role-target {
+  border-style: dashed;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.ds-role-successor {
+  border-style: dashed;
+  border-color: var(--ok);
+  color: var(--ok);
 }
 
 .ds-edge {

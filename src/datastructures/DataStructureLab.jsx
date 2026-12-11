@@ -19,6 +19,7 @@ import { STRUCTURES, applyOperation, initialState, structureByType } from './mod
 import StructureView from './StructureView.jsx';
 import HashTableExtras from './HashTableExtras.jsx';
 import { noMarks } from './frames.js';
+import { treeDetailRows } from './treeDetail.js';
 import './datastructures.css';
 
 const STEP_MS = 750;
@@ -91,7 +92,7 @@ function Transport({ run, playing, onBack, onPlay, onNext, onReset, onSeek }) {
 
 function StepDetail({ detail }) {
   if (!detail) return null;
-  const rows = [
+  const hashRows = [
     detail.raw !== undefined ? ['Raw hash', detail.raw] : null,
     detail.index !== undefined ? ['Bucket', detail.index] : null,
     detail.probes ? ['Probes', detail.probes] : null,
@@ -99,10 +100,16 @@ function StepDetail({ detail }) {
     detail.load !== undefined ? ['Load factor', detail.load.toFixed(2)] : null,
     detail.tombstone ? ['Deleted as', 'tombstone'] : null,
   ].filter(Boolean);
+  // Tree frames carry their own readout; it must render exactly what the
+  // frame recorded, so the mapping stays in `treeDetailRows`.
+  const rows = [
+    ...hashRows.map(([term, value]) => ({ term, value })),
+    ...treeDetailRows(detail),
+  ];
   if (!rows.length) return null;
   return (
     <dl className="ds-detail">
-      {rows.map(([term, value]) => (
+      {rows.map(({ term, value }) => (
         <div key={term} className="ds-detail-pair">
           <dt>{term}</dt>
           <dd>{value}</dd>

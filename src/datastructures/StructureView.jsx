@@ -177,47 +177,92 @@ function QueueView({ state, marks }) {
 
 /* --- Binary search tree --------------------------------------------------- */
 
+/* The legend names only the roles this frame actually uses. */
+const ROLE_LEGEND = [
+  ['z', 'z · unbalanced'],
+  ['y', 'y · heavy child'],
+  ['x', 'x · case child'],
+  ['target', 'target · delete'],
+  ['successor', 'successor'],
+];
+
 function TreeView({ state, marks, detail }) {
   if (!state.root) return <Empty>The tree is empty. Insert a value to start it.</Empty>;
   // A node with an id is an AVL node: its stable key is the id, so a rotation
   // glides the same node. The plain BST has no ids and keeps using its value.
-  const keyOf =
-    state.root.id === undefined ? (at) => String(at.value) : (at) => at.id;
+  const avl = state.root.id !== undefined;
+  const keyOf = avl ? (at) => at.id : (at) => String(at.value);
   const { nodes, links, width, height } = layoutTree(state.root, { keyOf });
   const ghost = detail?.ghost && nodes.find((entry) => entry.key === detail.ghost.id);
+  const usedRoles = ROLE_LEGEND.filter(([kind]) => marks[kind]?.length);
+
+  // Badges read the heights the engine stored on the node. The balance factor
+  // is that stored bookkeeping, not a fresh walk, so badge and readout agree.
+  const balanceOf = (at) => (at.left?.height ?? 0) - (at.right?.height ?? 0);
 
   return (
-    <svg
-      className="ds-tree"
-      viewBox={`0 0 ${width} ${height}`}
-      role="presentation"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {links.map((link) => (
-        <line
-          key={link.key}
-          className="ds-edge"
-          x1={link.from.x}
-          y1={link.from.y}
-          x2={link.to.x}
-          y2={link.to.y}
-        />
-      ))}
-      {nodes.map((entry) => (
-        <g key={entry.key} className={cellClass(marks, entry.key, 'ds-tree-node')}>
-          <circle cx={entry.x} cy={entry.y} r="20" />
-          <text x={entry.x} y={entry.y} dy="0.35em" textAnchor="middle">
-            {entry.node.value}
+    <div className="ds-tree-wrap">
+      <svg
+        className="ds-tree"
+        viewBox={`0 0 ${width} ${height}`}
+        role="presentation"
+        aria-hidden="true"
+        focusable="false"
+      >
+        {links.map((link) => (
+          <line
+            key={link.key}
+            className="ds-edge"
+            x1={link.from.x}
+            y1={link.from.y}
+            x2={link.to.x}
+            y2={link.to.y}
+          />
+        ))}
+        {nodes.map((entry) => {
+          const balance = balanceOf(entry.node);
+          const unbalanced = Math.abs(balance) > 1;
+          const shown = balance < 0 ? `−${Math.abs(balance)}` : String(balance);
+          return (
+            <g key={entry.key} className={cellClass(marks, entry.key, 'ds-tree-node')}>
+              <circle cx={entry.x} cy={entry.y} r="20" />
+              <text x={entry.x} y={entry.y} dy="0.35em" textAnchor="middle">
+                {entry.node.value}
+              </text>
+              {avl && typeof entry.node.height === 'number' ? (
+                <>
+                  <text className="ds-node-height" x={entry.x + 23} y={entry.y - 9}>
+                    h{entry.node.height}
+                  </text>
+                  <text
+                    className={`ds-node-balance${unbalanced ? ' is-unbalanced' : ''}`}
+                    x={entry.x}
+                    y={entry.y + 31}
+                    textAnchor="middle"
+                  >
+                    {unbalanced ? `⚠ bf ${shown}` : `bf ${shown}`}
+                  </text>
+                </>
+              ) : null}
+            </g>
+          );
+        })}
+        {ghost ? (
+          <text className="ds-ghost" x={ghost.x} y={ghost.y - 28} textAnchor="middle">
+            {detail.ghost.value}
           </text>
-        </g>
-      ))}
-      {ghost ? (
-        <text className="ds-ghost" x={ghost.x} y={ghost.y - 28} textAnchor="middle">
-          {detail.ghost.value}
-        </text>
+        ) : null}
+      </svg>
+      {usedRoles.length ? (
+        <div className="ds-tree-legend" aria-hidden="true">
+          {usedRoles.map(([kind, label]) => (
+            <span key={kind} className={`ds-role ds-role-${kind}`}>
+              {label}
+            </span>
+          ))}
+        </div>
       ) : null}
-    </svg>
+    </div>
   );
 }
 

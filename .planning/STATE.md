@@ -2,10 +2,10 @@
 gsd_state_version: "1.0"
 current_phase: "12"
 status: in_progress
-stopped_at: Phase 12 task 4 complete (AVL registry and datasets); tasks 5-8 remain.
+stopped_at: Phase 12 task 5a complete (tree badges, frame readout, role legend); 5b and 6-8 remain.
 last_updated: "2026-12-11T00:00:00.000Z"
 last_activity: 2026-12-11
-last_activity_desc: Phase 12 task 4 complete
+last_activity_desc: Phase 12 task 5a complete
 state_head: f86c79e145f030458326c6f27060846bc7da1199
 progress:
   total_phases: 3
@@ -27,11 +27,11 @@ See: .planning/PROJECT.md (updated 2026-10-26)
 ## Current Position
 
 Phase: 12 — IN PROGRESS
-Plan: task 4 of 8
-Status: AVL model, deletion and datasets are wired into the lab; view aids next
-Last activity: 2026-12-11 — Phase 12 task 4 complete
+Plan: task 5a of 8
+Status: AVL nodes show height/balance badges, the frame readout and a role legend; glide next
+Last activity: 2026-12-11 — Phase 12 task 5a complete
 
-Progress: [█████░░░░░] 50%
+Progress: [██████░░░░] 56%
 
 ## Accumulated Context
 

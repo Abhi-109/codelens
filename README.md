@@ -219,7 +219,7 @@ Three suites, all of which should pass on every commit:
 ```bash
 npm run test:tracer   # 136 Python tests: the tracer and its comparison events, the
                       # flowchart model, the static program profile and the corpus
-npm run test:js       # 958 JS tests: the animation diff vocabulary, the one-transition
+npm run test:js       # 961 JS tests: the animation diff vocabulary, the one-transition
                       # diff and its inverse (including task-5 list/tuple state,
                       # 5b swap/shift movement, 5c insert/pop shapes and task-6
                       # dict/set/object contents and lifecycle), the pure motion
@@ -377,6 +377,8 @@ codelens/
 │   │   ├── avlInsert.test.mjs # LL/RR/LR/RL stories, one rotation per insert, ids, refusals
 │   │   ├── avlDelete.test.mjs # leaf/one-child/two-children deletes, cascade, copy ghost
 │   │   ├── avlPresets.test.mjs # AVL registry entry, three datasets, seeded loading
+│   │   ├── treeDetail.js   # frame.detail -> tree readout rows, pure and tested
+│   │   ├── treeDetail.test.mjs # verbatim mapping, root pivots, delete case, zeros
 │   │   ├── hashTable.test.mjs # every strategy, the hash functions, resizes, presets
 │   │   ├── structures.test.mjs # the six non-hash structures' extended operations
 │   │   ├── StructureView.jsx # one snapshot -> array/list/stack/queue/tree/graph/hash

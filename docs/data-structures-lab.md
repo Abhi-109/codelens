@@ -173,6 +173,26 @@ replaces the current tree rather than merging into it, and the same dataset
 always produces the same ids. A lesson can deep-link to one with
 `?preset=zigzag`.
 
+## Tree view aids
+
+On an AVL node the view prints two small badges: `h<height>` and `bf <balance
+factor>`. Both are read from the heights the engine stored on the node, never
+recomputed by a walk, so a rotation frame and its readout cannot disagree. A
+node with `|bf| > 1` shows a warning glyph as well as the number and the
+colour, so the imbalance is not signalled by colour alone.
+
+The readout under the drawing is built by `treeDetailRows(detail)` in
+`treeDetail.js`, a pure mapping with its own tests: phase, case, roles,
+rotation (`kind at pivot (from → to)`, with `root` for a root pivot), delete
+case (`kind` on target/delete frames, or an explicit `deleteCase`), path,
+height and balance. It prints the frame's numbers verbatim; it never walks the
+tree, adds heights or derives a balance factor. Absent fields are omitted, and
+real zeros are shown.
+
+The role legend below the tree lists only the roles marked in the current
+frame, and each chip repeats its role in border shape (z solid, y dashed, x
+dotted) so the legend works without colour.
+
 ## Hash table semantics
 
 Keys are exact, case-sensitive strings (trimmed, at most 24 characters). Values
@@ -378,6 +398,10 @@ in a browser measures noise.
 - `avlInsert.test.mjs` — LL, RR, LR and RL with their before/after rotation
   frames, one rotation event per insertion, a sorted 20-key tree staying at
   height 5, deterministic ids, duplicate refusal and frame validity.
+- `treeDetail.test.mjs` — the frame-detail mapping: only tree frames get rows,
+  values are printed verbatim (a deliberately wrong height proves no
+  recalculation), root pivots, the delete classification, omitted fields and
+  real zeros, no mutation, and a real rotation frame.
 - `avlPresets.test.mjs` — the registry entry and its operations, every dataset
   building a valid AVL tree with deterministic ids, the balance cases each
   preset promises, loading replacing instead of merging, and refusal of an
