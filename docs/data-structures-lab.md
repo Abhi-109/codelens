@@ -53,6 +53,29 @@ silently.
 Applying a new operation always starts from the structure's final recorded
 state, so a half-seeked playback cannot fork into a state that never happened.
 
+## The shared tree engine
+
+`tree.js` holds the pure helpers the tree structures share: `height`,
+`balanceFactor`, `rotateLeft`, `rotateRight`, `inorder`, `minNode`,
+`maxNode`, `inorderSuccessor` and `checkInvariants`. The invariant checker
+returns a list of named violations (search order, duplicate values, duplicate
+ids, and — when asked for AVL — stored heights and `|bf| > 1`) instead of a
+boolean, so a failure says what is wrong.
+
+Nodes may carry an `id` assigned from a counter in state, never from a clock or
+randomness. Ids survive rotations, which is what lets the view keep a node the
+same node while it moves. The plain BST predates ids and uses its value as the
+key; both go through the same layout.
+
+`layoutTree(root, { keyOf })` is the one layout for BST, AVL and Splay. x is
+the node's in-order rank and y its depth, so the result is deterministic and a
+rotation keeps every x (rotations preserve in-order) while nodes move only
+vertically. Coordinates are in the same box the BST has always drawn:
+`width = max(280, n × 64)`, `height = (depth + 1) × 76 + 24`, a single node
+centred. `tree.test.mjs` pins the old BST coordinates for an empty, single,
+chain, full and mixed tree and fails if the shared layout drifts by even a
+fraction, so the BST view cannot change quietly.
+
 ## Hash table semantics
 
 Keys are exact, case-sensitive strings (trimmed, at most 24 characters). Values
@@ -252,6 +275,9 @@ in a browser measures noise.
 
 ## Tests
 
+- `tree.test.mjs` — the shared layout against the old BST coordinates (pinned
+  by value), in-order x ordering, non-overlap, rotation stability, 31 nodes and
+  a 31-node chain, plus every pure helper, ids and the invariant checker.
 - `hashTable.test.mjs` — every hash function, every strategy, probes, tombstone
   reuse, growth policies, resizes, presets, determinism, and the invariant that
   every stored key can be read back.

@@ -12,6 +12,7 @@
 import { useMemo, useState } from 'react';
 import { hashBreakdown, hashFunctionLabel, probeDistance, strategyLabel } from './hashTable.js';
 import { layoutGraph } from './graphLayout.js';
+import { layoutTree } from './tree.js';
 
 const MARK_CLASSES = [
   'active',
@@ -171,43 +172,9 @@ function QueueView({ state, marks }) {
 
 /* --- Binary search tree --------------------------------------------------- */
 
-function treeLayout(root) {
-  const nodes = [];
-  let next = 0;
-  let depth = 0;
-  const walk = (at, level) => {
-    if (!at) return;
-    depth = Math.max(depth, level);
-    walk(at.left, level + 1);
-    nodes.push({ value: at.value, x: next, y: level });
-    next += 1;
-    walk(at.right, level + 1);
-  };
-  walk(root, 0);
-  return { nodes, depth };
-}
-
 function TreeView({ state, marks }) {
   if (!state.root) return <Empty>The tree is empty. Insert a value to start it.</Empty>;
-  const { nodes, depth } = treeLayout(state.root);
-  const width = Math.max(280, nodes.length * 64);
-  const height = (depth + 1) * 76 + 24;
-  const at = new Map(nodes.map((entry) => [entry.value, entry]));
-  const xOf = (entry) =>
-    nodes.length === 1 ? width / 2 : 40 + (entry.x * (width - 80)) / (nodes.length - 1);
-  const yOf = (entry) => 38 + entry.y * 76;
-  const edges = [];
-  const link = (parent) => {
-    if (!parent) return;
-    const from = at.get(parent.value);
-    for (const child of [parent.left, parent.right]) {
-      if (!child) continue;
-      const to = at.get(child.value);
-      edges.push({ key: `${parent.value}-${child.value}`, x1: xOf(from), y1: yOf(from), x2: xOf(to), y2: yOf(to) });
-      link(child);
-    }
-  };
-  link(state.root);
+  const { nodes, links, width, height } = layoutTree(state.root, { keyOf: (at) => String(at.value) });
 
   return (
     <svg
@@ -217,14 +184,21 @@ function TreeView({ state, marks }) {
       aria-hidden="true"
       focusable="false"
     >
-      {edges.map((edge) => (
-        <line key={edge.key} className="ds-edge" x1={edge.x1} y1={edge.y1} x2={edge.x2} y2={edge.y2} />
+      {links.map((link) => (
+        <line
+          key={link.key}
+          className="ds-edge"
+          x1={link.from.x}
+          y1={link.from.y}
+          x2={link.to.x}
+          y2={link.to.y}
+        />
       ))}
       {nodes.map((entry) => (
-        <g key={entry.value} className={cellClass(marks, String(entry.value), 'ds-tree-node')}>
-          <circle cx={xOf(entry)} cy={yOf(entry)} r="20" />
-          <text x={xOf(entry)} y={yOf(entry)} dy="0.35em" textAnchor="middle">
-            {entry.value}
+        <g key={entry.key} className={cellClass(marks, entry.key, 'ds-tree-node')}>
+          <circle cx={entry.x} cy={entry.y} r="20" />
+          <text x={entry.x} y={entry.y} dy="0.35em" textAnchor="middle">
+            {entry.node.value}
           </text>
         </g>
       ))}

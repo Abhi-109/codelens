@@ -219,7 +219,7 @@ Three suites, all of which should pass on every commit:
 ```bash
 npm run test:tracer   # 136 Python tests: the tracer and its comparison events, the
                       # flowchart model, the static program profile and the corpus
-npm run test:js       # 913 JS tests: the animation diff vocabulary, the one-transition
+npm run test:js       # 928 JS tests: the animation diff vocabulary, the one-transition
                       # diff and its inverse (including task-5 list/tuple state,
                       # 5b swap/shift movement, 5c insert/pop shapes and task-6
                       # dict/set/object contents and lifecycle), the pure motion
@@ -369,8 +369,10 @@ codelens/
 │   ├── datastructures/     # the authored lab: operations, frames and drawings
 │   │   ├── model.js        # pure operations -> frames (array, list, stack, queue, BST, graph)
 │   │   ├── hashTable.js    # hashing, chaining/probing, tombstones, resizing, presets
+│   │   ├── tree.js         # the shared tree helpers, stable ids and one layout for BST/AVL/Splay
 │   │   ├── frames.js       # the shared snapshot + marks + sentence frame
 │   │   ├── model.test.mjs  # boundaries, duplicates, determinism, independent snapshots
+│   │   ├── tree.test.mjs   # the BST layout pin, rotations, walks, invariants, 31-node layouts
 │   │   ├── hashTable.test.mjs # every strategy, the hash functions, resizes, presets
 │   │   ├── structures.test.mjs # the six non-hash structures' extended operations
 │   │   ├── StructureView.jsx # one snapshot -> array/list/stack/queue/tree/graph/hash
