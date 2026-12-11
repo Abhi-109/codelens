@@ -20,6 +20,9 @@ export const MARK_KINDS = [
   'z',
   'y',
   'x',
+  // AVL delete roles: the node being deleted, and its in-order successor.
+  'target',
+  'successor',
 ];
 
 export const noMarks = () =>

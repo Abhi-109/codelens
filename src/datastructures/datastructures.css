@@ -537,6 +537,29 @@
   stroke-linecap: round;
 }
 
+/* AVL delete roles. target is dash-dot, successor long-dash; both differ from
+   the rotation roles in colour and in border shape. */
+.ds-tree-node.is-target circle {
+  stroke: var(--danger);
+  stroke-width: 2.6;
+  stroke-dasharray: 8 3 2 3;
+}
+
+.ds-tree-node.is-successor circle {
+  stroke: var(--ok);
+  stroke-width: 2.4;
+  stroke-dasharray: 6 3;
+}
+
+/* The key that a successor copy replaced, fading out above the node. */
+.ds-ghost {
+  fill: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: line-through;
+  opacity: 0.8;
+}
+
 /* --- Hash table ----------------------------------------------------------- */
 
 .ds-hash {

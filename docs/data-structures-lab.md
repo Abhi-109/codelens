@@ -112,6 +112,45 @@ already in the tree, the state is exactly what it was, and no id is consumed.
 `state.nextId` is deterministic, so replaying the same insertions produces the
 same ids and the same story.
 
+## AVL deletion
+
+`deleteFrames(state, value)` is the other half of the story and shares the same
+`{ root, nextId }` state. The search marks the compared nodes and then marks the
+node to remove as `target`. The sentence names its shape before anything moves:
+leaf, one child, or two children.
+
+- **A leaf** is unlinked; its parent's pointer becomes null.
+- **A one-child node** is replaced by that child, so the search order is kept.
+- **A two-children node** is replaced by its in-order successor: walk right once
+  and then left to the smallest value, which is marked `successor`. The copy is
+  announced while the tree is still valid, and only then is the key copied and
+the successor's own node unlinked (its right child, if any, takes its place).
+  The frame after both changes carries `detail.ghost = { id, value }`, so the
+  view can strike through the old key above the node that now holds the new
+  one. A snapshot is never a tree with two copies of one key.
+
+Every deletion then walks from the parent of the removed node to the root. Each
+ancestor shows its real height and balance factor; a balanced node is marked
+`done`, and the first unbalanced one is `z` with `y` its heavy child and `x` the
+grandchild that names the case. Rotations are the same visible before/after
+pairs as insertion, and `detail.after` marks the frame that shows a turn's
+result (the "Now rotate" announcement carries `before` but not `after`).
+
+Two things differ from insertion, and both are tested:
+
+1. **The heavy child is not necessarily on the search path.** Deleting on one
+   side can make the other side heavy, so the first turn of a double rotation is
+   applied through `z` directly rather than assuming the next path entry is `y`.
+2. **The walk does not stop at the first rotation.** A deletion can shorten a
+   subtree enough to unbalance the next ancestor, so the climb continues to the
+   root and may rotate more than once. A heavy child with balance factor 0 still
+   needs only one rotation, and the case sentence says so.
+
+A value that is not in the tree is not an error: the story ends with
+`… is not in the tree, so nothing is deleted`, and the state (including
+`nextId`) is untouched. Deleting the last node leaves `{ root: null }` and a
+final `The tree is empty.` frame.
+
 ## Hash table semantics
 
 Keys are exact, case-sensitive strings (trimmed, at most 24 characters). Values
@@ -317,6 +356,12 @@ in a browser measures noise.
 - `avlInsert.test.mjs` — LL, RR, LR and RL with their before/after rotation
   frames, one rotation event per insertion, a sorted 20-key tree staying at
   height 5, deterministic ids, duplicate refusal and frame validity.
+- `avlDelete.test.mjs` — leaf, one-child and two-children removal, a successor
+  with its own right child, the copy ghost, a missing value, an empty tree, a
+  cascading rebalance across two ancestors, the balance-factor-0 heavy child,
+  a double rotation's real pivots, valid heights on every frame, and
+  determinism. The rotation-heavy scenarios were checked against a randomized
+  sweep of insertions and deletions for AVL invariants.
 - `hashTable.test.mjs` — every hash function, every strategy, probes, tombstone
   reuse, growth policies, resizes, presets, determinism, and the invariant that
   every stored key can be read back.

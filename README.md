@@ -219,7 +219,7 @@ Three suites, all of which should pass on every commit:
 ```bash
 npm run test:tracer   # 136 Python tests: the tracer and its comparison events, the
                       # flowchart model, the static program profile and the corpus
-npm run test:js       # 939 JS tests: the animation diff vocabulary, the one-transition
+npm run test:js       # 952 JS tests: the animation diff vocabulary, the one-transition
                       # diff and its inverse (including task-5 list/tuple state,
                       # 5b swap/shift movement, 5c insert/pop shapes and task-6
                       # dict/set/object contents and lifecycle), the pure motion
@@ -370,11 +370,12 @@ codelens/
 │   │   ├── model.js        # pure operations -> frames (array, list, stack, queue, BST, graph)
 │   │   ├── hashTable.js    # hashing, chaining/probing, tombstones, resizing, presets
 │   │   ├── tree.js         # the shared tree helpers, stable ids and one layout for BST/AVL/Splay
-│   │   ├── avl.js          # AVL insertion: walk-up, balance factors and the rotation story
+│   │   ├── avl.js          # AVL insert/delete: walk-up, balance factors and the rotation story
 │   │   ├── frames.js       # the shared snapshot + marks + sentence frame
 │   │   ├── model.test.mjs  # boundaries, duplicates, determinism, independent snapshots
 │   │   ├── tree.test.mjs   # the BST layout pin, rotations, walks, invariants, 31-node layouts
 │   │   ├── avlInsert.test.mjs # LL/RR/LR/RL stories, one rotation per insert, ids, refusals
+│   │   ├── avlDelete.test.mjs # leaf/one-child/two-children deletes, cascade, copy ghost
 │   │   ├── hashTable.test.mjs # every strategy, the hash functions, resizes, presets
 │   │   ├── structures.test.mjs # the six non-hash structures' extended operations
 │   │   ├── StructureView.jsx # one snapshot -> array/list/stack/queue/tree/graph/hash

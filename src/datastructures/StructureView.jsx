@@ -27,6 +27,8 @@ const MARK_CLASSES = [
   'z',
   'y',
   'x',
+  'target',
+  'successor',
 ];
 
 const marksFor = (marks, key) =>
@@ -175,9 +177,14 @@ function QueueView({ state, marks }) {
 
 /* --- Binary search tree --------------------------------------------------- */
 
-function TreeView({ state, marks }) {
+function TreeView({ state, marks, detail }) {
   if (!state.root) return <Empty>The tree is empty. Insert a value to start it.</Empty>;
-  const { nodes, links, width, height } = layoutTree(state.root, { keyOf: (at) => String(at.value) });
+  // A node with an id is an AVL node: its stable key is the id, so a rotation
+  // glides the same node. The plain BST has no ids and keeps using its value.
+  const keyOf =
+    state.root.id === undefined ? (at) => String(at.value) : (at) => at.id;
+  const { nodes, links, width, height } = layoutTree(state.root, { keyOf });
+  const ghost = detail?.ghost && nodes.find((entry) => entry.key === detail.ghost.id);
 
   return (
     <svg
@@ -205,6 +212,11 @@ function TreeView({ state, marks }) {
           </text>
         </g>
       ))}
+      {ghost ? (
+        <text className="ds-ghost" x={ghost.x} y={ghost.y - 28} textAnchor="middle">
+          {detail.ghost.value}
+        </text>
+      ) : null}
     </svg>
   );
 }

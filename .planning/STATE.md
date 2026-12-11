@@ -2,10 +2,10 @@
 gsd_state_version: "1.0"
 current_phase: "12"
 status: in_progress
-stopped_at: Phase 12 task 2 complete (AVL insertion); tasks 3-8 remain.
+stopped_at: Phase 12 task 3 complete (AVL deletion); tasks 4-8 remain.
 last_updated: "2026-12-11T00:00:00.000Z"
 last_activity: 2026-12-11
-last_activity_desc: Phase 12 task 2 complete
+last_activity_desc: Phase 12 task 3 complete
 state_head: f86c79e145f030458326c6f27060846bc7da1199
 progress:
   total_phases: 3
@@ -27,11 +27,11 @@ See: .planning/PROJECT.md (updated 2026-10-26)
 ## Current Position
 
 Phase: 12 — IN PROGRESS
-Plan: task 2 of 8
-Status: shared tree engine and AVL insertion landed; AVL delete next
-Last activity: 2026-12-11 — Phase 12 task 2 complete
+Plan: task 3 of 8
+Status: shared tree engine, AVL insertion and AVL deletion landed; AVL presets next
+Last activity: 2026-12-11 — Phase 12 task 3 complete
 
-Progress: [██░░░░░░░░] 25%
+Progress: [███░░░░░░░] 38%
 
 ## Accumulated Context
 
