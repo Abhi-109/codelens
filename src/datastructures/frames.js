@@ -16,6 +16,10 @@ export const MARK_KINDS = [
   'deleted',
   'tombstone',
   'swap',
+  // AVL rotation roles: z is unbalanced, y is the heavy child, x decides the case.
+  'z',
+  'y',
+  'x',
 ];
 
 export const noMarks = () =>

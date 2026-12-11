@@ -18,6 +18,7 @@ import { NotFoundState } from '../shell/states.jsx';
 import { STRUCTURES, applyOperation, initialState, structureByType } from './model.js';
 import StructureView from './StructureView.jsx';
 import HashTableExtras from './HashTableExtras.jsx';
+import { noMarks } from './frames.js';
 import './datastructures.css';
 
 const STEP_MS = 750;
@@ -164,10 +165,7 @@ function Lab({ structure }) {
 
   const frame = run?.frames[run.index] ?? null;
   const viewState = frame?.state ?? state;
-  const marks = useMemo(
-    () => frame?.marks ?? { active: [], compare: [], done: [], found: [], collision: [], inserted: [], deleted: [], tombstone: [], swap: [] },
-    [frame],
-  );
+  const marks = useMemo(() => frame?.marks ?? noMarks(), [frame]);
 
   useEffect(() => {
     if (!playing || !run || run.index >= run.frames.length - 1) return undefined;

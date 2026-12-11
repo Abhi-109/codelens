@@ -1,11 +1,11 @@
 ---
 gsd_state_version: "1.0"
-current_phase: "11A"
-status: complete
-stopped_at: Phase 11A complete; unified Motion canvas with a vertical call stack, generic primitives and recorded shapes; pushed.
-last_updated: "2026-10-31T00:00:00.000Z"
-last_activity: 2026-10-31
-last_activity_desc: Phase 11A complete
+current_phase: "12"
+status: in_progress
+stopped_at: Phase 12 task 2 complete (AVL insertion); tasks 3-8 remain.
+last_updated: "2026-12-11T00:00:00.000Z"
+last_activity: 2026-12-11
+last_activity_desc: Phase 12 task 2 complete
 state_head: f86c79e145f030458326c6f27060846bc7da1199
 progress:
   total_phases: 3
@@ -26,12 +26,12 @@ See: .planning/PROJECT.md (updated 2026-10-26)
 
 ## Current Position
 
-Phase: 11A — COMPLETE
-Plan: 1 of 1
-Status: Phase 11A shipped
-Last activity: 2026-10-31 — Phase 11A complete
+Phase: 12 — IN PROGRESS
+Plan: task 2 of 8
+Status: shared tree engine and AVL insertion landed; AVL delete next
+Last activity: 2026-12-11 — Phase 12 task 2 complete
 
-Progress: [██████████] 100%
+Progress: [██░░░░░░░░] 25%
 
 ## Accumulated Context
 
@@ -52,6 +52,10 @@ Progress: [██████████] 100%
 - Phase 10: open addressing refuses an insert when the probe sequence repeats before covering the table; double hashing requires a prime capacity for full coverage.
 - Phase 10: a dataset may name the strategy it needs (tombstones only exist under open addressing), and a preset is the only way a lesson seeds the lab.
 - Phase 10: Robin Hood, cuckoo, incremental rehash, universal hashing and a real heap stay deferred and are named on the page.
+- Phase 12: one tree engine (`tree.js`) for BST, AVL and Splay; ids come from a counter in state and survive rotations.
+- Phase 12: the shared layout reproduces the old BST coordinates exactly and a regression test pins them by value, so the BST switched to it with no visual drift.
+- Phase 12: every AVL frame carries the engine's `detail` (phase, case, roles, rotation, height, balance, before); the view only renders it.
+- Phase 12: an AVL insertion stops after one rotation event (single or double), and a double rotation is two before/after pairs.
 
 ### Pending Todos
 
@@ -74,6 +78,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-10-29
-Stopped at: Phase 10 complete; all gates green, work committed and pushed.
+Last session: 2026-12-11
+Stopped at: Phase 12 task 2 complete; all gates green, work committed and pushed. Next: task 3, AVL delete.
 Resume file: None

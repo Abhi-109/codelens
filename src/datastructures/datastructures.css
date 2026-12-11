@@ -516,6 +516,27 @@
   font-weight: 600;
 }
 
+/* AVL rotation roles. The border shape repeats the role, so colour is never
+   the only signal: z is thick and solid, y dashed, x dotted. */
+.ds-tree-node.is-z circle {
+  stroke: var(--danger);
+  stroke-width: 3;
+  fill: var(--danger-bg);
+}
+
+.ds-tree-node.is-y circle {
+  stroke: var(--warn);
+  stroke-width: 2.4;
+  stroke-dasharray: 5 2.5;
+}
+
+.ds-tree-node.is-x circle {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-dasharray: 1.5 3;
+  stroke-linecap: round;
+}
+
 /* --- Hash table ----------------------------------------------------------- */
 
 .ds-hash {

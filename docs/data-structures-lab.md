@@ -76,6 +76,42 @@ centred. `tree.test.mjs` pins the old BST coordinates for an empty, single,
 chain, full and mixed tree and fails if the shared layout drifts by even a
 fraction, so the BST view cannot change quietly.
 
+## AVL insertion
+
+`avl.js` keeps the AVL state as `{ root, nextId }`. Every node stores its
+`value`, its `left`/`right` child, its `height` (a leaf is 1) and an `id` from
+that counter; heights are recomputed by the operation, never estimated by the
+view. A rotation uses the pure `rotateLeft`/`rotateRight` helpers from
+`tree.js`, so the frame that follows can also carry the pre-rotation tree in
+`detail.before` for a ghost outline.
+
+The frame story is one idea per frame:
+
+1. **Descent** — each compared node is marked, with the sentence saying which
+   way and why (`Compare 42 with 30: go right.`).
+2. **Insert as a leaf**, marked `inserted`. The stored ancestor heights are
+   already correct in this frame, so every snapshot is a valid tree.
+3. **Walk up** from the new leaf. Each ancestor shows its real height and
+   `bf = height(left) − height(right)`; a node with `|bf| ≤ 1` is marked `done`.
+4. **The first `|bf| = 2` ancestor** is `z`. Its heavy child is `y` and the
+   grandchild on the path is `x`. The four cases are named from the real
+   layout: LL and RR (the grandchild on the outside) need one rotation; LR and
+   RL (the grandchild on the inside) need two.
+5. **Rotations** are before/after frames. The before frame names the case and
+   says which pointers will change; the after frame shows the result. A double
+   rotation is two rotations, each with its own before and after frame, never
+   one jump. `detail.rotation` records `{ kind, pivot, from, to }`, and
+   `detail.roles` records the ids of `z`, `y` and `x`, so the legend and the
+   drawing read the same roles.
+6. **The walk stops after one rotation.** An insertion never needs a second
+   rotation event, and the final frame says so: `Balanced. 7 nodes, height 3.
+   One rotation was enough; an insertion never needs a second.`
+
+A duplicate is refused with a `found` frame: the sentence says the value is
+already in the tree, the state is exactly what it was, and no id is consumed.
+`state.nextId` is deterministic, so replaying the same insertions produces the
+same ids and the same story.
+
 ## Hash table semantics
 
 Keys are exact, case-sensitive strings (trimmed, at most 24 characters). Values
@@ -278,6 +314,9 @@ in a browser measures noise.
 - `tree.test.mjs` — the shared layout against the old BST coordinates (pinned
   by value), in-order x ordering, non-overlap, rotation stability, 31 nodes and
   a 31-node chain, plus every pure helper, ids and the invariant checker.
+- `avlInsert.test.mjs` — LL, RR, LR and RL with their before/after rotation
+  frames, one rotation event per insertion, a sorted 20-key tree staying at
+  height 5, deterministic ids, duplicate refusal and frame validity.
 - `hashTable.test.mjs` — every hash function, every strategy, probes, tombstone
   reuse, growth policies, resizes, presets, determinism, and the invariant that
   every stored key can be read back.

@@ -24,6 +24,9 @@ const MARK_CLASSES = [
   'deleted',
   'tombstone',
   'swap',
+  'z',
+  'y',
+  'x',
 ];
 
 const marksFor = (marks, key) =>
