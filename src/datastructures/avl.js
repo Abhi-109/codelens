@@ -764,3 +764,48 @@ export function deleteFrames(state, input) {
 
   return { state: { root, nextId }, frames };
 }
+
+/**
+ * Authored datasets for the AVL lab. Each one is a list of insertions played
+ * through the same `insertFrames` story, so a preset cannot show a tree the
+ * operation model would not build. Loading always starts from an empty tree,
+ * so the same dataset gives the same ids and the same frames every time.
+ */
+export const AVL_PRESETS = {
+  balanced: {
+    label: 'Balanced 15 nodes',
+    values: [50, 25, 75, 12, 37, 62, 87, 6, 18, 31, 43, 56, 68, 81, 93],
+  },
+  sorted: {
+    label: 'Sorted 10 keys (rotates)',
+    values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  },
+  zigzag: {
+    label: 'Zig-zag (double rotations)',
+    values: [50, 70, 30, 10, 20, 90, 80],
+  },
+};
+
+/** Build a preset from an empty tree, recording every insertion frame. */
+export function loadFrames(state, input) {
+  const preset = AVL_PRESETS[input?.preset];
+  if (!preset) return { error: `Unknown AVL dataset: ${input?.preset}.` };
+
+  let current = { root: null, nextId: 1 };
+  const frames = [];
+  for (const value of preset.values) {
+    const result = insertFrames(current, { value });
+    if (result.error) return result;
+    frames.push(...result.frames);
+    current = result.state;
+  }
+  return { state: current, frames };
+}
+
+/** The operation table `model.js` registers for the AVL lab. */
+export function avlFrames(state, op, input) {
+  if (op === 'insert') return insertFrames(state, input);
+  if (op === 'delete') return deleteFrames(state, input);
+  if (op === 'load') return loadFrames(state, input);
+  return { error: `Unsupported AVL operation: ${op}.` };
+}

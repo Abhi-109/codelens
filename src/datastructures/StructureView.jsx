@@ -587,7 +587,7 @@ function summaryOf(type, state, marks) {
     }
     return `Queue from front: ${state.values.join(', ') || 'empty'}.`;
   }
-  if (type === 'bst') {
+  if (type === 'bst' || type === 'avl') {
     const values = [];
     const walk = (at) => {
       if (!at) return;
@@ -596,7 +596,9 @@ function summaryOf(type, state, marks) {
       walk(at.right);
     };
     walk(state.root);
-    return `Binary search tree in order: ${values.join(', ') || 'empty'}.${visited}`;
+    const label = type === 'avl' ? 'AVL tree' : 'Binary search tree';
+    const tall = type === 'avl' ? ` Height ${state.root?.height ?? 0}.` : '';
+    return `${label} in order: ${values.join(', ') || 'empty'}.${tall}${visited}`;
   }
   if (type === 'hash-table') {
     const load = state.count / state.capacity;
@@ -612,6 +614,7 @@ export default function StructureView({ type, state, marks = emptyMarks, detail 
     stack: StackView,
     queue: QueueView,
     bst: TreeView,
+    avl: TreeView,
     graph: GraphView,
     'hash-table': HashView,
   }[type];

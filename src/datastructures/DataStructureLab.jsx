@@ -36,8 +36,10 @@ function startingInputs(structure) {
 
 /** A lesson may deep-link to a prepared dataset: ?preset=colliders. The model
  *  owns the dataset, so the page cannot invent one that the engine rejects. */
+const SEEDED_TYPES = new Set(['hash-table', 'avl']);
+
 function seededRun(type) {
-  if (type !== 'hash-table') return null;
+  if (!SEEDED_TYPES.has(type)) return null;
   const preset = new URLSearchParams(window.location.search).get('preset');
   if (!preset) return null;
   const result = applyOperation(type, initialState(type), 'load', { preset });

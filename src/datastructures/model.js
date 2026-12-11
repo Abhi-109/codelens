@@ -11,6 +11,7 @@
  */
 
 import { clone, frame } from './frames.js';
+import { AVL_PRESETS, avlFrames } from './avl.js';
 import { HASH_START, HASH_FUNCTIONS, HASH_PRESETS, HASH_STRATEGIES, UNIVERSAL_SEED, hashTableFrames } from './hashTable.js';
 
 const keys = (values) => values.map(String);
@@ -986,6 +987,32 @@ export const STRUCTURES = [
       { id: 'inorder', label: 'In-order', fields: [] },
     ],
     run: treeFrames,
+  },
+  {
+    type: 'avl',
+    name: 'AVL tree',
+    blurb:
+      'Insert and delete while the tree keeps its balance: watch the heights and balance factors, then every rotation.',
+    limits: 'search and traversal; red-black trees and Splay trees are separate models.',
+    start: { root: null, nextId: 1 },
+    operations: [
+      { id: 'insert', label: 'Insert', fields: [{ name: 'value', label: 'Value', default: 42 }] },
+      { id: 'delete', label: 'Delete', fields: [{ name: 'value', label: 'Value', default: 42 }] },
+      {
+        id: 'load',
+        label: 'Load dataset',
+        fields: [
+          select(
+            'preset',
+            'Dataset',
+            'balanced',
+            Object.entries(AVL_PRESETS).map(([value, preset]) => ({ value, label: preset.label })),
+          ),
+        ],
+        advanced: true,
+      },
+    ],
+    run: avlFrames,
   },
   {
     type: 'graph',

@@ -151,6 +151,28 @@ A value that is not in the tree is not an error: the story ends with
 `nextId`) is untouched. Deleting the last node leaves `{ root: null }` and a
 final `The tree is empty.` frame.
 
+## AVL datasets and the registry
+
+`model.js` registers `avl` as a structure with `{ root: null, nextId: 1 }` as
+its starting state and three operations: `insert`, `delete` and the advanced
+`load`. The page, the structure switch and the index all read `STRUCTURES`, so
+the registry entry is the only wiring a new type needs.
+
+`AVL_PRESETS` in `avl.js` holds three authored datasets:
+
+| Preset | Keys | What it shows |
+|---|---|---|
+| `balanced` | 15, a perfect tree | Every insert is balanced; no rotation |
+| `sorted` | 1–10 ascending | A rotation on the way up; height stays 4 |
+| `zigzag` | 7 | One LR and one RL double rotation |
+
+`loadFrames` builds each preset from an empty tree by replaying `insertFrames`,
+so the loaded tree is a tree the operation model actually built and every step
+of its construction is real frames, not a hand-authored picture. Loading
+replaces the current tree rather than merging into it, and the same dataset
+always produces the same ids. A lesson can deep-link to one with
+`?preset=zigzag`.
+
 ## Hash table semantics
 
 Keys are exact, case-sensitive strings (trimmed, at most 24 characters). Values
@@ -356,6 +378,10 @@ in a browser measures noise.
 - `avlInsert.test.mjs` — LL, RR, LR and RL with their before/after rotation
   frames, one rotation event per insertion, a sorted 20-key tree staying at
   height 5, deterministic ids, duplicate refusal and frame validity.
+- `avlPresets.test.mjs` — the registry entry and its operations, every dataset
+  building a valid AVL tree with deterministic ids, the balance cases each
+  preset promises, loading replacing instead of merging, and refusal of an
+  unknown dataset.
 - `avlDelete.test.mjs` — leaf, one-child and two-children removal, a successor
   with its own right child, the copy ghost, a missing value, an empty tree, a
   cascading rebalance across two ancestors, the balance-factor-0 heavy child,

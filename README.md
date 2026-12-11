@@ -219,7 +219,7 @@ Three suites, all of which should pass on every commit:
 ```bash
 npm run test:tracer   # 136 Python tests: the tracer and its comparison events, the
                       # flowchart model, the static program profile and the corpus
-npm run test:js       # 952 JS tests: the animation diff vocabulary, the one-transition
+npm run test:js       # 958 JS tests: the animation diff vocabulary, the one-transition
                       # diff and its inverse (including task-5 list/tuple state,
                       # 5b swap/shift movement, 5c insert/pop shapes and task-6
                       # dict/set/object contents and lifecycle), the pure motion
@@ -367,7 +367,7 @@ codelens/
 │   ├── examples.js         # the built-in programs, with stable ids for lesson links
 │   ├── examples.test.mjs
 │   ├── datastructures/     # the authored lab: operations, frames and drawings
-│   │   ├── model.js        # pure operations -> frames (array, list, stack, queue, BST, graph)
+│   │   ├── model.js        # pure operations -> frames (array, list, stack, queue, BST, AVL, graph)
 │   │   ├── hashTable.js    # hashing, chaining/probing, tombstones, resizing, presets
 │   │   ├── tree.js         # the shared tree helpers, stable ids and one layout for BST/AVL/Splay
 │   │   ├── avl.js          # AVL insert/delete: walk-up, balance factors and the rotation story
@@ -376,6 +376,7 @@ codelens/
 │   │   ├── tree.test.mjs   # the BST layout pin, rotations, walks, invariants, 31-node layouts
 │   │   ├── avlInsert.test.mjs # LL/RR/LR/RL stories, one rotation per insert, ids, refusals
 │   │   ├── avlDelete.test.mjs # leaf/one-child/two-children deletes, cascade, copy ghost
+│   │   ├── avlPresets.test.mjs # AVL registry entry, three datasets, seeded loading
 │   │   ├── hashTable.test.mjs # every strategy, the hash functions, resizes, presets
 │   │   ├── structures.test.mjs # the six non-hash structures' extended operations
 │   │   ├── StructureView.jsx # one snapshot -> array/list/stack/queue/tree/graph/hash
