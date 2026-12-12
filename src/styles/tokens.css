@@ -6,15 +6,16 @@
    src/theme.js. :root alone is the light default, so a browser without the
    attribute still gets a finished theme rather than a broken half-state.
 
-   Two palettes, designed separately: "Ink wash" (light) — cream paper,
-   charcoal ink, slate-blue accent — and "Under the moonlight" (dark) —
-   periwinkle to deep indigo. Both are measured by styles/contrast.test.mjs,
-   so a value here cannot quietly fall under WCAG. Execution colour has one
-   meaning each - accent acts, gold compares, green is proven settled, cyan
-   marks a swap/change, red failed - and none of those ever borrow from the
-   brand accent. Token names are stable across palettes: --teal and --violet
-   keep their names even though their values are now the ink-wash and
-   moonlight equivalents. */
+   Two themes, one accent: neutral charcoal surfaces (dark) and neutral
+   cherry-blossom paper (light). The periwinkle accent appears only where it
+   earns attention — primary button, active tab, selected item, current code
+   line, links, focus ring, the logo mark and one highlighted headline word —
+   never as a panel or card background. Both themes are measured by
+   styles/contrast.test.mjs, so a value here cannot quietly fall under WCAG.
+   Execution colour has one meaning each - accent acts, gold compares, green
+   is proven settled, cyan marks a swap/change, red failed - and none of those
+   ever borrow from the brand accent. Token names are stable across palettes:
+   --teal and --violet keep their names even though their values change. */
 
 :root {
   /* 4px spacing scale. Every gap in the app is one of these. */
@@ -42,42 +43,45 @@
   --control-md: 34px;
 
   /* Subtle borders, not heavy shadows. Shadows only for things that float. */
-  --shadow-sm: 0 1px 2px rgb(43 43 43 / 8%);
-  --shadow-md: 0 18px 48px rgb(43 43 43 / 14%);
+  --shadow-sm: 0 1px 2px rgb(74 59 63 / 8%);
+  --shadow-md: 0 18px 48px rgb(74 59 63 / 14%);
 
   --dur-fast: 120ms;
   --dur-med: 200ms;
 }
 
-/* --- Light: "Ink wash" — cream paper, charcoal ink, slate blue ---------- */
+/* --- Light: "Cherry blossom" — blush paper, periwinkle accent ----------- */
 
 :root,
 [data-theme='light'] {
   color-scheme: light;
 
-  /* The ink-wash palette: #FFFFE3 paper, #CBCBCB grey, #4A4A4A charcoal
-     ink, #6D8196 slate blue. Body ink is the palette's charcoal so it clears
-     AA on every surface; the slate stays for quiet labels, rules, large
-     graphics (3.95:1) and the primary-button hover. */
-  --bg: #ffffe3;
-  --surface: #ffffe3;
-  --raised: #efefcf;
-  --border: #cbcbcb;
-  --border-strong: #767676;
+  /* The cherry-blossom palette: #F2C7C7 blush, #FFFFFF white, #D5F3D8
+     mint, #FFB7C5 pink. Those four are *fills*, not text colours (pink on
+     white is 1.6:1): they appear only as page/raised surfaces, borders, the
+     hero wash and the found tint below. Every text colour is derived dark.
+     No pink or berry accent: it is indistinguishable from the error red
+     (1.06:1), so the accent stays periwinkle here as in the dark theme. */
+  --bg: #fff7f8;
+  --surface: #ffffff;
+  --raised: #fdeaed;
+  --border: #f2c7c7;
+  --border-strong: #a17b83;
 
-  --text: #4a4a4a;
-  --text-h: #2b2b2b;
-  --accent: #3f566c;
-  --accent-fill: #3f566c;
-  --accent-bg: rgb(63 86 108 / 8%);
-  --accent-border: rgb(63 86 108 / 32%);
-  --code-bg: #e6e6c8;
+  --text: #4a3b3f;
+  --text-h: #2a1d21;
+  /* Accent as text. The fill under white labels keeps its own token. */
+  --accent: #4747d1;
+  --accent-fill: #4747d1;
+  --accent-bg: rgb(71 71 209 / 8%);
+  --accent-border: rgb(71 71 209 / 32%);
+  --code-bg: #fbeff1;
 
-  /* Brand: slate ink on cream. */
-  --logo-mark: #3f566c;
-  --logo-word: #2b2b2b;
+  /* Brand: periwinkle mark on blush paper. */
+  --logo-mark: #4747d1;
+  --logo-word: #2a1d21;
 
-  /* Token names kept from the old palette, values are the ink-wash ones.
+  /* Token names kept from the old palette, values are the new ones.
      --teal is the swap/change cyan, dark enough to read as text on paper. */
   --teal: #0e6b73;
   --violet: #5a4b7c;
@@ -87,11 +91,13 @@
      family stops being distinguishable, which is the whole point of the
      colour. Decisions and loops take --edge-back, already the colour of the
      arrow that loops back to them. */
-  --slate: #6d8196;
+  --slate: #5d6b6b;
   --copper: #a9553d;
 
-  /* Status. Measured, not guessed. */
-  --ok: #2f6b4f;
+  /* Status. Measured, not guessed. The mint tint is the one place the
+     palette's green appears, and only behind found/settled/success. */
+  --ok: #1f6b3a;
+  --ok-bg: #d5f3d8;
   --warn: #8a5a00;
   --danger: #a53533;
   --danger-bg: rgb(165 53 51 / 8%);
@@ -104,22 +110,20 @@
   --compare-bg: rgb(138 90 0 / 9%);
 
   /* Text on top of the accent colour. */
-  --on-accent: #ffffe3;
+  --on-accent: #ffffff;
 
-  /* Primary buttons are slate ink on cream. The hover steps lighter than the
-     base but is darkened past the palette's #6d8196 until the cream label
-     clears 4.5:1 (the palette value measured 3.95:1). */
-  --btn-primary-bg: #3f566c;
-  --btn-primary-fg: #ffffe3;
-  --btn-primary-hover-bg: #5d7085;
+  /* Primary buttons are the accent fill with white labels. */
+  --btn-primary-bg: #4747d1;
+  --btn-primary-fg: #ffffff;
+  --btn-primary-hover-bg: #3a3ab8;
 
-  /* Hero: a slate-blue bloom over cream, with a grey counterweight. */
-  --hero-wash-a: rgb(109 129 150 / 22%);
-  --hero-wash-b: rgb(203 203 203 / 55%);
+  /* Hero: at most one faint accent wash — pink and mint, nothing page-wide. */
+  --hero-wash-a: rgb(255 183 197 / 40%);
+  --hero-wash-b: rgb(213 243 216 / 45%);
 
   /* Execution-graph edge colours, by meaning. */
-  --edge-call: #3f566c;
-  --edge-return: #2f6b4f;
+  --edge-call: #4747d1;
+  --edge-return: #1f6b3a;
   --edge-back: #8a5a00;
   --edge-error: #a53533;
 
@@ -131,41 +135,46 @@
   --call-4: #8a4f6b;
   --call-5: #2f6b4f;
 
-  --focus: #3f566c;
+  --focus: #4747d1;
 
-  --shadow-sm: 0 1px 2px rgb(43 43 43 / 8%);
-  --shadow-md: 0 18px 48px rgb(43 43 43 / 14%);
+  /* Things that float over the page: the glossary drawer's backdrop and its
+     shadow, in the page's own ink so they never read as a foreign grey. */
+  --scrim: rgb(74 59 63 / 35%);
+  --shadow-drawer: -10px 0 30px rgb(74 59 63 / 18%);
+
+  --shadow-sm: 0 1px 2px rgb(74 59 63 / 8%);
+  --shadow-md: 0 18px 48px rgb(74 59 63 / 14%);
 }
 
-/* --- Dark: "Under the moonlight" — periwinkle to deep indigo ------------ */
+/* --- Dark: neutral charcoal, periwinkle accent only --------------------- */
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* The moonlight palette: #292966 indigo, #5C5C99 dusk, #A3A3CC haze,
-     #CCCCFF periwinkle. Panels sit one step above the page so cards read
-     without a shadow. */
-  --bg: #14143a;
-  --surface: #1d1d4d;
-  --raised: #292966;
-  --border: #34347a;
-  --border-strong: #7676b8;
+  /* Charcoal, deliberately not blue-black: the surfaces are neutral greys so
+     the periwinkle accent is the only colour that asks for attention. Cards
+     sit one step above the page so they read without a shadow. */
+  --bg: #121212;
+  --surface: #1a1a1d;
+  --raised: #232327;
+  --border: #2e2e33;
+  --border-strong: #6e6e78;
 
-  --text: #b4b4dd;
-  --text-h: #ccccff;
+  --text: #b4b4ba;
+  --text-h: #f5f5f5;
   /* Accent as *text* on a dark surface. The fill the light label sits on goes
      the other way, so it keeps its own token. */
   --accent: #9d9dff;
   --accent-fill: #5c5c99;
   --accent-bg: rgb(157 157 255 / 12%);
   --accent-border: rgb(157 157 255 / 40%);
-  --code-bg: #0f0f2e;
+  --code-bg: #0d0d0f;
 
-  /* Brand: periwinkle mark on indigo. */
+  /* Brand: periwinkle mark on charcoal. */
   --logo-mark: #9d9dff;
-  --logo-word: #ccccff;
+  --logo-word: #f5f5f5;
 
-  /* Token names kept from the old palette, values are the moonlight ones.
+  /* Token names kept from the old palette, values are the new ones.
      --teal is the swap/change cyan, lifted for a dark surface. */
   --teal: #5eead4;
   --violet: #c4b5fd;
@@ -173,8 +182,11 @@
   --slate: #a3a3cc;
   --copper: #fdba74;
 
-  /* Status on a dark surface: lighter tints, same meanings. */
+  /* Status on a dark surface: lighter tints, same meanings. --ok-bg is a
+     solid green-tinted panel (not an alpha wash) so the success label on it
+     is measurable as a real pair. */
   --ok: #6ee7b7;
+  --ok-bg: #17332a;
   --warn: #ffd479;
   --danger: #ff9ab0;
   --danger-bg: rgb(255 154 176 / 10%);
@@ -184,19 +196,16 @@
   --compare-ring: #ffd479;
   --compare-bg: rgb(255 212 121 / 12%);
 
-  /* Text on top of the accent colour. White, not the palette's #ccccff:
-     the periwinkle label on the #5c5c99 fill measured 3.96:1; white clears
-     4.5:1 (6.1:1) and keeps the palette fills untouched. */
-  --on-accent: #ffffff;
+  --on-accent: #f5f5f5;
 
-  /* Primary buttons are periwinkle with indigo ink. */
+  /* Primary buttons are the accent fill with charcoal ink. */
   --btn-primary-bg: #9d9dff;
-  --btn-primary-fg: #14143a;
+  --btn-primary-fg: #121212;
   --btn-primary-hover-bg: #b4b4ff;
 
-  /* Hero: periwinkle bloom with a dusk counterweight. */
-  --hero-wash-a: rgb(157 157 255 / 22%);
-  --hero-wash-b: rgb(92 92 153 / 24%);
+  /* Hero: one faint periwinkle wash, nothing page-wide. */
+  --hero-wash-a: rgb(157 157 255 / 8%);
+  --hero-wash-b: rgb(157 157 255 / 4%);
 
   --edge-call: #9d9dff;
   --edge-return: #6ee7b7;
@@ -212,6 +221,11 @@
   --call-5: #86efac;
 
   --focus: #9d9dff;
+
+  /* Things that float over the page: the glossary drawer's backdrop and its
+     shadow, in true black over the charcoal page. */
+  --scrim: rgb(0 0 0 / 35%);
+  --shadow-drawer: -10px 0 30px rgb(0 0 0 / 18%);
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
   --shadow-md: 0 18px 48px rgb(0 0 0 / 48%);

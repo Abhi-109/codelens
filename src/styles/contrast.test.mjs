@@ -126,6 +126,15 @@ const PAIRS = [
   ['--danger', '--bg', 4.5, 'error text on the page'],
   ['--ok', '--code-bg', 4.5, 'success text on a code panel'],
   ['--warn', '--code-bg', 4.5, 'warning text on a code panel'],
+  // Meaning colours land on raised cards too, not only on the page and the
+  // panel: a status chip on a card is the same reader, the same minimum.
+  ['--compare', '--raised', 4.5, 'comparison text on a raised card'],
+  ['--ok', '--raised', 4.5, 'success text on a raised card'],
+  ['--warn', '--raised', 4.5, 'warning text on a raised card'],
+  ['--danger', '--raised', 4.5, 'error text on a raised card'],
+  // The one place the palette mint appears as a meaning: the found/settled
+  // tint, with the success label written on it.
+  ['--ok', '--ok-bg', 4.5, 'success text on the found tint'],
   // A recorded comparison is its own meaning: gold, read as text in the step
   // head and as the ring on an operand cell.
   ['--compare', '--bg', 4.5, 'comparison text on the page'],
@@ -137,11 +146,10 @@ const PAIRS = [
   ['--btn-primary-fg', '--btn-primary-bg', 4.5, 'primary button label'],
   ['--btn-primary-fg', '--btn-primary-hover-bg', 4.5, 'primary button label, hovered'],
   ['--on-accent', '--accent-fill', 4.5, 'label on the accent fill'],
-  // --border-strong is a hairline. It is not what identifies a control - the
-  // label is, and the focus ring below is what carries the state - so WCAG
-  // 1.4.11 does not ask it for 3:1, and forcing it would turn a hairline into
-  // a rule. Kept in the list so the number is on the record.
-  ['--border-strong', '--bg', 1.0, 'hairline separators (decorative)'],
+  // --border-strong carries state and structure, so it is measured as a
+  // graphic: 3:1 against the surfaces it is drawn on.
+  ['--border-strong', '--bg', 3.0, 'strong border on the page'],
+  ['--border-strong', '--raised', 3.0, 'strong border on a raised card'],
   ['--focus', '--bg', 3.0, 'focus ring on the page'],
   ['--focus', '--surface', 3.0, 'focus ring on a panel'],
   // Every focus ring in the app is outline-offset: 2px, so it lands on the
@@ -191,10 +199,9 @@ test('the accent does both of its jobs legibly: as text, and as a fill under whi
   // surface while white sinks into a filled button; darken it and the button
   // wins while the links fall under AA. On a dark surface no single colour
   // can hold both (the window does not overlap), so the roles are split into
-  // --accent and --accent-fill. On the ink-wash light surface they coincide
-  // at #3f566c, which is why this test checks the *outcome* rather than
-  // insisting the two tokens always differ: what must hold is that both jobs
-  // stay legible.
+  // --accent and --accent-fill. On the light surface they coincide at #4747d1,
+  // which is why this test checks the *outcome* rather than insisting the two
+  // tokens always differ: what must hold is that both jobs stay legible.
   for (const [theme, vars] of Object.entries(themes)) {
     const white = [255, 255, 255, 1];
     const asFill = contrast(white, colour('--accent-fill', vars));
