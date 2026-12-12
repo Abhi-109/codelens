@@ -186,6 +186,70 @@ const ROLE_LEGEND = [
   ['successor', 'successor'],
 ];
 
+/** A compact before/after diagram. Keys are real; the rotation's roles keep
+ *  their border shape so the same node is recognisable in both panes. */
+function MiniTree({ root, keyOf, roles, label }) {
+  const layout = layoutTree(root, { keyOf });
+  const roleOf = (key) =>
+    Object.entries(roles ?? {}).find(([, id]) => String(id) === String(key))?.[0] ?? null;
+  return (
+    <figure className="ds-mini">
+      <figcaption>{label}</figcaption>
+      <svg
+        className="ds-mini-tree"
+        viewBox={`0 0 ${layout.width} ${layout.height}`}
+        role="presentation"
+        aria-hidden="true"
+        focusable="false"
+      >
+        {layout.links.map((link) => (
+          <line
+            key={link.key}
+            className="ds-edge"
+            x1={link.from.x}
+            y1={link.from.y}
+            x2={link.to.x}
+            y2={link.to.y}
+          />
+        ))}
+        {layout.nodes.map((entry) => {
+          const role = roleOf(entry.key);
+          return (
+            <g
+              key={entry.key}
+              className={`ds-tree-node ds-mini-node${role ? ` is-${role}` : ''}`}
+            >
+              <circle cx={entry.x} cy={entry.y} r="14" />
+              <text x={entry.x} y={entry.y} dy="0.35em" textAnchor="middle">
+                {entry.node.value}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </figure>
+  );
+}
+
+/** The before/after pair for an applied rotation. It only exists once the
+ *  operation model put the pre-rotation tree in `detail.before`; nothing here
+ *  reconstructs an earlier state. */
+function RotationCard({ state, detail, keyOf }) {
+  if (detail?.phase !== 'rotate' || !detail.before || !detail.rotation) return null;
+  const { kind, pivot } = detail.rotation;
+  return (
+    <figure className="ds-rotation-card">
+      <figcaption>
+        <strong>{detail.case ?? 'Rotation'}</strong> · {kind} at {pivot}
+      </figcaption>
+      <div className="ds-rotation-panes">
+        <MiniTree root={detail.before} keyOf={keyOf} roles={detail.roles} label="Before" />
+        <MiniTree root={state.root} keyOf={keyOf} roles={detail.roles} label="After" />
+      </div>
+    </figure>
+  );
+}
+
 function TreeView({ state, marks, detail }) {
   if (!state.root) return <Empty>The tree is empty. Insert a value to start it.</Empty>;
   // A node with an id is an AVL node: its stable key is the id, so a rotation
@@ -195,6 +259,13 @@ function TreeView({ state, marks, detail }) {
   const { nodes, links, width, height } = layoutTree(state.root, { keyOf });
   const ghost = detail?.ghost && nodes.find((entry) => entry.key === detail.ghost.id);
   const usedRoles = ROLE_LEGEND.filter(([kind]) => marks[kind]?.length);
+  // The pre-rotation outline is drawn only when a frame recorded one.
+  const before =
+    detail?.phase === 'rotate' && detail.before
+      ? layoutTree(detail.before, { keyOf })
+      : null;
+  const boxWidth = Math.max(width, before?.width ?? 0);
+  const boxHeight = Math.max(height, before?.height ?? 0);
 
   // Badges read the heights the engine stored on the node. The balance factor
   // is that stored bookkeeping, not a fresh walk, so badge and readout agree.
@@ -204,11 +275,34 @@ function TreeView({ state, marks, detail }) {
     <div className="ds-tree-wrap">
       <svg
         className="ds-tree"
-        viewBox={`0 0 ${width} ${height}`}
+        viewBox={`0 0 ${boxWidth} ${boxHeight}`}
         role="presentation"
         aria-hidden="true"
         focusable="false"
       >
+        {before ? (
+          <g className="ds-ghost-tree">
+            {before.links.map((link) => (
+              <line
+                key={`ghost-${link.key}`}
+                className="ds-ghost-edge"
+                x1={link.from.x}
+                y1={link.from.y}
+                x2={link.to.x}
+                y2={link.to.y}
+              />
+            ))}
+            {before.nodes.map((entry) => (
+              <circle
+                key={`ghost-${entry.key}`}
+                className="ds-ghost-node"
+                cx={entry.x}
+                cy={entry.y}
+                r="20"
+              />
+            ))}
+          </g>
+        ) : null}
         {links.map((link) => (
           <line
             key={link.key}
@@ -224,20 +318,26 @@ function TreeView({ state, marks, detail }) {
           const unbalanced = Math.abs(balance) > 1;
           const shown = balance < 0 ? `−${Math.abs(balance)}` : String(balance);
           return (
-            <g key={entry.key} className={cellClass(marks, entry.key, 'ds-tree-node')}>
-              <circle cx={entry.x} cy={entry.y} r="20" />
-              <text x={entry.x} y={entry.y} dy="0.35em" textAnchor="middle">
+            <g
+              key={entry.key}
+              // A CSS transform (not the SVG attribute) is what transitions:
+              // the key is the node id, so the same element glides.
+              style={{ transform: `translate(${entry.x}px, ${entry.y}px)` }}
+              className={cellClass(marks, entry.key, 'ds-tree-node')}
+            >
+              <circle cx="0" cy="0" r="20" />
+              <text x="0" y="0" dy="0.35em" textAnchor="middle">
                 {entry.node.value}
               </text>
               {avl && typeof entry.node.height === 'number' ? (
                 <>
-                  <text className="ds-node-height" x={entry.x + 23} y={entry.y - 9}>
+                  <text className="ds-node-height" x="23" y="-9">
                     h{entry.node.height}
                   </text>
                   <text
                     className={`ds-node-balance${unbalanced ? ' is-unbalanced' : ''}`}
-                    x={entry.x}
-                    y={entry.y + 31}
+                    x="0"
+                    y="31"
                     textAnchor="middle"
                   >
                     {unbalanced ? `⚠ bf ${shown}` : `bf ${shown}`}
@@ -262,6 +362,7 @@ function TreeView({ state, marks, detail }) {
           ))}
         </div>
       ) : null}
+      <RotationCard state={state} detail={detail} keyOf={keyOf} />
     </div>
   );
 }

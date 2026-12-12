@@ -193,6 +193,18 @@ The role legend below the tree lists only the roles marked in the current
 frame, and each chip repeats its role in border shape (z solid, y dashed, x
 dotted) so the legend works without colour.
 
+A rotation frame also carries the tree from before the turn in
+`detail.before`. The view uses it twice: as a dashed outline of where each node
+came from, and as the **Before** pane of a rotation card whose **After** pane is
+the frame's own state. Both panes use the real keys and the same role shapes,
+so the card is a comparison, not a second drawing.
+
+Nodes glide by id: each `<g>` keeps its React key and moves with a 280 ms CSS
+transform, so a rotation slides the same node rather than replacing it. The
+edges are redrawn. Under `prefers-reduced-motion: reduce` the transition is
+removed and the playhead jumps, but the ghost outline and the card stay: they
+are recorded data, not animation.
+
 ## Hash table semantics
 
 Keys are exact, case-sensitive strings (trimmed, at most 24 characters). Values
@@ -424,3 +436,7 @@ in a browser measures noise.
 - `npm run check:browser` drives the real page: the hash journey, chaining vs
   all three probe strategies on the same keys, tombstones, the before/after
   strip during a resize, the predict-the-bucket check, and a seeded lesson link.
+  On the AVL page it steps into an LR double rotation and back again, checks
+  the before/after card, the ghost outline, the warning text on an unbalanced
+  node, a two-children delete ghost with Back/Next, node separation, the 390 px
+  layout, both themes and reduced motion.

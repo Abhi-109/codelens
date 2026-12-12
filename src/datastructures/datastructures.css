@@ -462,6 +462,79 @@
   color: var(--ok);
 }
 
+/* Glide by node id: the key and the CSS transform both survive a frame change,
+   so the same element moves instead of being replaced. The edges are redrawn,
+   not animated; the outline of where each node came from is `detail.before`. */
+.ds-tree-node {
+  transition: transform 280ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-tree-node {
+    transition: none;
+  }
+}
+
+.ds-ghost-edge {
+  stroke: var(--text);
+  stroke-dasharray: 4 5;
+  opacity: 0.35;
+}
+
+.ds-ghost-node {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 5;
+  opacity: 0.35;
+}
+
+/* The rotation card: the recorded before tree beside the state it became. */
+.ds-rotation-card {
+  width: 100%;
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.ds-rotation-card figcaption {
+  margin-bottom: var(--space-1);
+  color: var(--text);
+  font: 600 12px var(--mono);
+}
+
+.ds-rotation-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.ds-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+}
+
+.ds-mini figcaption {
+  margin: 0;
+  color: var(--text);
+  font: 11px var(--mono);
+}
+
+.ds-mini-tree {
+  width: 100%;
+  max-height: 170px;
+  height: auto;
+}
+
+.ds-mini-tree .ds-tree-node text {
+  font-size: 10px;
+}
+
 .ds-edge {
   stroke: var(--border-strong);
   stroke-width: 1.4;
@@ -1246,8 +1319,26 @@
 @media (max-width: 520px) {
   .ds-view {
     min-height: 180px;
-    padding: var(--space-3);
+    padding: var(--space-2);
   }
+
+  .ds-rotation-card {
+    padding: var(--space-1) var(--space-2) var(--space-2);
+  }
+
+  .ds-rotation-panes {
+    gap: var(--space-1);
+  }
+
+  .ds-tree-legend {
+    gap: var(--space-1);
+  }
+
+  .ds-role {
+    padding: 0 6px;
+    font-size: 10px;
+  }
+
 
   .ds-bucket-index {
     flex-basis: 2ch;
