@@ -1,0 +1,268 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="dt dd">
+  <title id="dt">CodeLens Focus view replaying a bubble sort</title>
+  <desc id="dd">An animated mock of the CodeLens workspace: the highlighted Python line moves from a comparison to a swap, two values trade places, the recorded sentence changes, and the step counter advances.</desc>
+
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#05161a"/>
+      <stop offset="1" stop-color="#041f24"/>
+    </linearGradient>
+    <linearGradient id="stage-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#072e33"/>
+      <stop offset="1" stop-color="#05252a"/>
+    </linearGradient>
+    <clipPath id="win"><rect width="960" height="560" rx="18"/></clipPath>
+    <style>
+      .sans { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .mono { font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <g clip-path="url(#win)">
+    <rect width="960" height="560" fill="url(#shell)"/>
+
+    <!-- top bar -->
+    <g transform="translate(22 14) scale(0.5)">
+      <path d="M37.5 31.2V32.5A5.5 5.5 0 0 1 32 38H16A5.5 5.5 0 0 1 10.5 32.5V15.5A5.5 5.5 0 0 1 16 10H32A5.5 5.5 0 0 1 37.5 15.5V16.8"
+            fill="none" stroke="#0f969c" stroke-width="6.4" stroke-linecap="round"/>
+      <circle cx="24" cy="24" r="3.9" fill="#0f969c"/>
+    </g>
+    <text class="sans" x="54" y="31" font-size="15" font-weight="600" fill="#f1f7f7">CodeLens</text>
+
+    <rect x="126" y="16" width="28" height="21" rx="6" fill="#0f969c" fill-opacity="0.14" stroke="#0f969c" stroke-opacity="0.45"/>
+    <text class="mono" x="135" y="31" font-size="9" fill="#6dd3c9">PY</text>
+    <text class="mono" x="164" y="31" font-size="10.5" fill="#a9c6c6">bubble_sort.py</text>
+    <rect x="270" y="16" width="68" height="21" rx="10.5" fill="#6da5c0" fill-opacity="0.10" stroke="#6da5c0" stroke-opacity="0.35"/>
+    <circle cx="281" cy="26" r="3" fill="#7fd1b9">
+      <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" repeatCount="indefinite"/>
+    </circle>
+    <text class="mono" x="289" y="29.5" font-size="8.5" fill="#a9c6c6">running</text>
+
+    <rect x="748" y="16" width="100" height="21" rx="10.5" fill="#0a3a40" stroke="#294d61"/>
+    <text class="sans" x="758" y="31" font-size="9.5" fill="#a9c6c6">Studio  Ctrl/⌘.</text>
+    <circle cx="872" cy="26" r="10" fill="#0a3a40" stroke="#294d61"/>
+    <path d="M876 21a5 5 0 1 0 0.4 4" fill="none" stroke="#a9c6c6" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M876 18.6V22h-3.4" fill="none" stroke="#a9c6c6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="890" y="15" width="48" height="22" rx="11" fill="#6da5c0"/>
+    <path d="M900 20l6.5 6-6.5 6z" fill="#05161a"/>
+    <text class="sans" x="910" y="30" font-size="10" font-weight="600" fill="#05161a">Run</text>
+
+    <line x1="0" y1="52" x2="960" y2="52" stroke="#163e46"/>
+
+    <!-- code pane -->
+    <rect x="16" y="68" width="356" height="424" rx="12" fill="#041f24" stroke="#163e46"/>
+    <text class="sans" x="32" y="89" font-size="9" font-weight="600" fill="#8fb6c6" letter-spacing="0.9">CODE</text>
+    <rect x="252" y="75" width="82" height="20" rx="6" fill="#0a3a40" stroke="#294d61"/>
+    <text class="mono" x="260" y="88.5" font-size="8.5" fill="#a9c6c6">Examples…</text>
+    <text class="sans" x="344" y="89" font-size="9.5" fill="#5f8f93">Edit</text>
+    <line x1="16" y1="102" x2="372" y2="102" stroke="#163e46"/>
+
+    <!-- next-line highlight -->
+    <rect x="24" y="178" width="340" height="19" rx="5" fill="#0f969c" fill-opacity="0.20">
+      <animate attributeName="y" dur="12s" repeatCount="indefinite" calcMode="discrete"
+               values="178;178;200;200;178;178" keyTimes="0;0.30;0.32;0.58;0.60;1"/>
+    </rect>
+
+    <text class="mono" x="32" y="148" font-size="9.5" fill="#5f8f93">1</text>
+    <text class="mono" x="48" y="148" font-size="9.5" fill="#a9c6c6">nums = <tspan fill="#e8c07a">[4, 2, 5, 1, 3]</tspan></text>
+
+    <text class="mono" x="32" y="170" font-size="9.5" fill="#5f8f93">2</text>
+    <text class="mono" x="48" y="170" font-size="9.5" fill="#a9c6c6"><tspan fill="#6dd3c9">for</tspan> j <tspan fill="#6dd3c9">in</tspan> range(len(nums) - 1):</text>
+
+    <text class="mono" x="32" y="192" font-size="9.5" fill="#5f8f93">3</text>
+    <text class="mono" x="48" y="192" font-size="9.5" fill="#a9c6c6">    <tspan fill="#6dd3c9">if</tspan> nums[j] &gt; nums[j + 1]:</text>
+
+    <text class="mono" x="32" y="214" font-size="9.5" fill="#5f8f93">4</text>
+    <text class="mono" x="48" y="214" font-size="9.5" fill="#a9c6c6">        nums[j], nums[j + 1] = nums[j + 1], nums[j]</text>
+
+    <text class="mono" x="32" y="236" font-size="9.5" fill="#5f8f93">5</text>
+    <text class="mono" x="48" y="236" font-size="9.5" fill="#a9c6c6"><tspan fill="#6dd3c9">print</tspan>(nums)</text>
+
+    <line x1="16" y1="446" x2="372" y2="446" stroke="#163e46"/>
+    <text class="sans" x="32" y="466" font-size="9.5" fill="#5f8f93">Space plays · ← → step</text>
+    <text class="sans" x="340" y="466" font-size="9.5" fill="#5f8f93" text-anchor="end">5 lines</text>
+
+    <!-- stage -->
+    <rect x="388" y="68" width="556" height="424" rx="12" fill="url(#stage-bg)" stroke="#163e46"/>
+
+    <!-- step head -->
+    <g class="mono" font-size="10.5" fill="#6dd3c9">
+      <text x="404" y="95">
+        line 3 · compare
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                 values="1;1;0;0;1;1" keyTimes="0;0.30;0.32;0.58;0.60;1"/>
+      </text>
+      <text x="404" y="95" fill="#6da5c0">
+        line 4 · swap
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                 values="0;0;1;1;0;0" keyTimes="0;0.30;0.32;0.58;0.60;1"/>
+      </text>
+    </g>
+    <rect x="862" y="78" width="66" height="21" rx="10.5" fill="#0a3a40" stroke="#294d61"/>
+    <text class="sans" x="872" y="92.5" font-size="9.5" fill="#a9c6c6">Motion ▾</text>
+
+    <!-- one-sentence headline, from the recording -->
+    <g class="sans" font-size="17" font-weight="600" fill="#f1f7f7">
+      <text x="404" y="126">4 is greater than 2.
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                 values="1;1;0;0;0;0" keyTimes="0;0.30;0.32;0.58;0.60;1"/>
+      </text>
+      <text x="404" y="126">They trade slots.
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                 values="0;0;1;1;0;0" keyTimes="0;0.30;0.32;0.58;0.60;1"/>
+      </text>
+      <text x="404" y="126">4 is not greater than 5.
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                 values="0;0;0;0;1;1" keyTimes="0;0.30;0.32;0.58;0.60;1"/>
+      </text>
+    </g>
+
+    <!-- array: static cells, two of them animate their own identity -->
+    <g class="mono" font-size="19" font-weight="600" text-anchor="middle">
+      <!-- compare rings, 4 and 2 -->
+      <g>
+        <rect x="479" y="147" width="70" height="70" rx="12" fill="none" stroke="#e8c07a" stroke-width="2">
+          <animate attributeName="stroke-opacity" dur="2.6s" repeatCount="indefinite" values="0.35;1;0.35"/>
+        </rect>
+        <rect x="555" y="147" width="70" height="70" rx="12" fill="none" stroke="#e8c07a" stroke-width="2">
+          <animate attributeName="stroke-opacity" dur="2.6s" repeatCount="indefinite" values="1;0.35;1"/>
+        </rect>
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                 values="1;1;0;0;0;0" keyTimes="0;0.30;0.32;0.58;0.60;1"/>
+      </g>
+
+      <!-- moving pair -->
+      <g transform="translate(482 150)">
+        <g>
+          <animateTransform attributeName="transform" type="translate" dur="12s" repeatCount="indefinite" calcMode="spline"
+                   values="0 0;0 0;76 -10;76 0;76 0;76 0"
+                   keyTimes="0;0.30;0.35;0.39;0.99;1"
+                   keySplines="0.4 0 0.6 1;0.2 0 0.4 1;0.2 0 0 1;0 0 1 1;0 0 1 1"/>
+          <rect width="64" height="64" rx="10" fill="#0a3a40" stroke="#294d61"/>
+          <text x="32" y="42" fill="#f1f7f7">4</text>
+        </g>
+      </g>
+      <g transform="translate(558 150)">
+        <g>
+          <animateTransform attributeName="transform" type="translate" dur="12s" repeatCount="indefinite" calcMode="spline"
+                   values="0 0;0 0;-76 10;-76 0;-76 0;-76 0"
+                   keyTimes="0;0.30;0.35;0.39;0.99;1"
+                   keySplines="0.4 0 0.6 1;0.2 0 0.4 1;0.2 0 0 1;0 0 1 1;0 0 1 1"/>
+          <rect width="64" height="64" rx="10" fill="#0a3a40" stroke="#294d61"/>
+          <text x="32" y="42" fill="#f1f7f7">2</text>
+        </g>
+      </g>
+
+      <!-- the three cells that do not move in this step -->
+      <g transform="translate(634 150)">
+        <rect width="64" height="64" rx="10" fill="#0a3a40" stroke="#294d61"/>
+        <text x="32" y="42" fill="#a9c6c6">5</text>
+      </g>
+      <g transform="translate(710 150)">
+        <rect width="64" height="64" rx="10" fill="#0a3a40" stroke="#294d61"/>
+        <text x="32" y="42" fill="#a9c6c6">1</text>
+      </g>
+      <g transform="translate(786 150)">
+        <rect width="64" height="64" rx="10" fill="#0a3a40" stroke="#294d61"/>
+        <text x="32" y="42" fill="#a9c6c6">3</text>
+      </g>
+
+      <!-- swap ring, drawn after the move lands -->
+      <g>
+        <rect x="555" y="147" width="70" height="70" rx="12" fill="none" stroke="#6da5c0" stroke-width="2"/>
+        <rect x="479" y="147" width="70" height="70" rx="12" fill="none" stroke="#6da5c0" stroke-width="2"/>
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                 values="0;0;1;1;0;0" keyTimes="0;0.30;0.39;0.58;0.60;1"/>
+      </g>
+
+      <!-- compare rings for 4 > 5, in the next step -->
+      <g>
+        <rect x="555" y="147" width="70" height="70" rx="12" fill="none" stroke="#e8c07a" stroke-width="2"/>
+        <rect x="631" y="147" width="70" height="70" rx="12" fill="none" stroke="#e8c07a" stroke-width="2"/>
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                 values="0;0;0;0;1;1" keyTimes="0;0.30;0.32;0.58;0.60;1"/>
+      </g>
+
+      <!-- index labels sit under slots, not under values -->
+      <g font-size="9.5" font-weight="400" fill="#5f8f93">
+        <text x="514" y="234">0</text>
+        <text x="590" y="234">1</text>
+        <text x="666" y="234">2</text>
+        <text x="742" y="234">3</text>
+        <text x="818" y="234">4</text>
+      </g>
+    </g>
+
+    <!-- call frames -->
+    <rect x="404" y="250" width="150" height="30" rx="8" fill="#0a3a40" stroke="#294d61"/>
+    <text class="mono" x="414" y="269" font-size="10" fill="#6dd3c9">bubble_sort(nums)</text>
+    <rect x="562" y="250" width="62" height="30" rx="8" fill="#0a3a40" stroke="#294d61"/>
+    <text class="mono" x="572" y="269" font-size="10" fill="#a9c6c6">j = 1</text>
+    <rect x="632" y="250" width="62" height="30" rx="8" fill="#0a3a40" stroke="#294d61"/>
+    <text class="mono" x="642" y="269" font-size="10" fill="#a9c6c6">i = 0</text>
+
+    <!-- explanation under the row -->
+    <g class="sans" font-size="11.5" fill="#8fb6c6">
+      <text x="404" y="306">4 &gt; 2 is True, so the swap line runs next.
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                 values="1;1;0;0;0;0" keyTimes="0;0.30;0.32;0.58;0.60;1"/>
+      </text>
+      <text x="404" y="306">Both values moved, and each kept its identity.
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                 values="0;0;1;1;0;0" keyTimes="0;0.30;0.32;0.58;0.60;1"/>
+      </text>
+      <text x="404" y="306">4 &gt; 5 is False, so nothing moves this step.
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                 values="0;0;0;0;1;1" keyTimes="0;0.30;0.32;0.58;0.60;1"/>
+      </text>
+    </g>
+
+    <!-- console -->
+    <rect x="404" y="322" width="524" height="118" rx="10" fill="#02171b" stroke="#163e46"/>
+    <text class="mono" x="418" y="341" font-size="8.5" fill="#5f8f93">OUTPUT</text>
+    <text class="sans" x="418" y="368" font-size="11" fill="#5f8f93">No output yet. print(nums) has not run.</text>
+    <text class="mono" x="418" y="392" font-size="10" fill="#3e6467">$</text>
+    <rect x="430" y="382" width="6" height="11" fill="#6dd3c9">
+      <animate attributeName="opacity" values="1;1;0;0;1" dur="1.1s" repeatCount="indefinite"/>
+    </rect>
+    <line x1="404" y1="410" x2="928" y2="410" stroke="#163e46"/>
+    <text class="sans" x="418" y="428" font-size="9.5" fill="#5f8f93">Input, errors and output all come from the same recorded step.</text>
+
+    <!-- transport -->
+    <rect x="16" y="504" width="928" height="40" rx="10" fill="#041f24" stroke="#163e46"/>
+    <g fill="#a9c6c6">
+      <path d="M40 518l-7 6 7 6" fill="none" stroke="#a9c6c6" stroke-width="1.6"/>
+      <path d="M62 518v12" stroke="#163e46" stroke-width="1"/>
+    </g>
+    <circle cx="94" cy="524" r="13" fill="#6da5c0"/>
+    <path d="M90 518l9 6-9 6z" fill="#05161a"/>
+    <path d="M112 518l7 6-7 6" fill="none" stroke="#a9c6c6" stroke-width="1.6"/>
+
+    <rect x="160" y="522" width="560" height="4" rx="2" fill="#163e46"/>
+    <rect x="160" y="522" height="4" rx="2" fill="#6da5c0">
+      <animate attributeName="width" values="76;96;112" dur="12s" repeatCount="indefinite" calcMode="linear"/>
+    </rect>
+    <circle cx="236" cy="524" r="5.5" fill="#6dd3c9">
+      <animate attributeName="cx" values="236;256;272" dur="12s" repeatCount="indefinite" calcMode="linear"/>
+    </circle>
+
+    <g class="mono" font-size="10" fill="#a9c6c6">
+      <text x="752" y="528">Step 8 / 53
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                 values="1;1;0;0;0;0" keyTimes="0;0.30;0.32;0.58;0.60;1"/>
+      </text>
+      <text x="752" y="528">Step 9 / 53
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                 values="0;0;1;1;0;0" keyTimes="0;0.30;0.32;0.58;0.60;1"/>
+      </text>
+      <text x="752" y="528">Step 10 / 53
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                 values="0;0;0;0;1;1" keyTimes="0;0.30;0.32;0.58;0.60;1"/>
+      </text>
+    </g>
+    <rect x="866" y="514" width="62" height="20" rx="10" fill="#0a3a40" stroke="#294d61"/>
+    <text class="mono" x="874" y="528" font-size="9.5" fill="#a9c6c6">Speed 1×</text>
+  </g>
+
+  <rect x="0.5" y="0.5" width="959" height="559" rx="18" fill="none" stroke="#294d61" stroke-opacity="0.6"/>
+</svg>

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="300" viewBox="0 0 1100 300" role="img" aria-labelledby="pt pd">
+  <title id="pt">The CodeLens pipeline</title>
+  <desc id="pd">Five stages in one direction: Python code, the Pyodide worker running tracer.py, the trace JSON, the diff and plan, and the animation stage. A dot travels along the connectors.</desc>
+
+  <defs>
+    <linearGradient id="pbg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#05161a"/>
+      <stop offset="0.5" stop-color="#072e33"/>
+      <stop offset="1" stop-color="#05161a"/>
+    </linearGradient>
+    <linearGradient id="pdot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0f969c" stop-opacity="0"/>
+      <stop offset="1" stop-color="#6dd3c9"/>
+    </linearGradient>
+    <clipPath id="pframe"><rect width="1100" height="300" rx="18"/></clipPath>
+    <style>
+      .sans { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .mono { font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <g clip-path="url(#pframe)">
+    <rect width="1100" height="300" fill="url(#pbg)"/>
+
+    <text class="sans" x="40" y="52" font-size="17" font-weight="600" fill="#f1f7f7">One direction, one job per stage</text>
+    <text class="sans" x="40" y="76" font-size="12" fill="#8fb6c6">The renderer never runs Python and never invents an event. Everything on screen derives from one recorded step.</text>
+
+    <!-- connectors -->
+    <g stroke="#294d61" stroke-width="1.4" stroke-dasharray="5 6">
+      <line x1="216" y1="168" x2="252" y2="168"/>
+      <line x1="436" y1="168" x2="472" y2="168"/>
+      <line x1="656" y1="168" x2="692" y2="168"/>
+      <line x1="876" y1="168" x2="912" y2="168"/>
+    </g>
+    <g>
+      <animate attributeName="opacity" values="0.5;1;0.5" dur="3s" repeatCount="indefinite"/>
+      <path d="M216 168h36" stroke="url(#pdot)" stroke-width="2"/>
+      <path d="M436 168h36" stroke="url(#pdot)" stroke-width="2"/>
+      <path d="M656 168h36" stroke="url(#pdot)" stroke-width="2"/>
+      <path d="M876 168h36" stroke="url(#pdot)" stroke-width="2"/>
+    </g>
+    <g fill="#6dd3c9">
+      <circle r="3" cx="228" cy="168"><animate attributeName="cx" values="218;250;250" dur="4s" repeatCount="indefinite" keyTimes="0;0.5;1"/><animate attributeName="opacity" values="0;1;1;0" dur="4s" repeatCount="indefinite" keyTimes="0;0.15;0.4;0.5"/></circle>
+      <circle r="3" cx="448" cy="168"><animate attributeName="cx" values="438;470;470" dur="4s" begin="1s" repeatCount="indefinite" keyTimes="0;0.5;1"/><animate attributeName="opacity" values="0;1;1;0" dur="4s" begin="1s" repeatCount="indefinite" keyTimes="0;0.15;0.4;0.5"/></circle>
+      <circle r="3" cx="668" cy="168"><animate attributeName="cx" values="658;690;690" dur="4s" begin="2s" repeatCount="indefinite" keyTimes="0;0.5;1"/><animate attributeName="opacity" values="0;1;1;0" dur="4s" begin="2s" repeatCount="indefinite" keyTimes="0;0.15;0.4;0.5"/></circle>
+      <circle r="3" cx="888" cy="168"><animate attributeName="cx" values="878;910;910" dur="4s" begin="3s" repeatCount="indefinite" keyTimes="0;0.5;1"/><animate attributeName="opacity" values="0;1;1;0" dur="4s" begin="3s" repeatCount="indefinite" keyTimes="0;0.15;0.4;0.5"/></circle>
+    </g>
+
+    <!-- stage 1 -->
+    <g>
+      <rect x="36" y="116" width="180" height="104" rx="12" fill="#0a3a40" stroke="#0b6c71"/>
+      <rect x="36" y="116" width="4" height="104" rx="2" fill="#0f969c"/>
+      <text class="sans" x="54" y="143" font-size="12" font-weight="600" fill="#f1f7f7">Python code</text>
+      <text class="mono" x="54" y="164" font-size="9.5" fill="#8fb6c6">the editor's text</text>
+      <text class="mono" x="54" y="181" font-size="9.5" fill="#8fb6c6">never re-read by the</text>
+      <text class="mono" x="54" y="198" font-size="9.5" fill="#8fb6c6">renderer</text>
+    </g>
+
+    <!-- stage 2 -->
+    <g>
+      <rect x="256" y="116" width="180" height="104" rx="12" fill="#0a3a40" stroke="#0b6c71"/>
+      <rect x="256" y="116" width="4" height="104" rx="2" fill="#0f969c"/>
+      <text class="sans" x="274" y="143" font-size="12" font-weight="600" fill="#f1f7f7">Pyodide worker</text>
+      <text class="mono" x="274" y="164" font-size="9.5" fill="#8fb6c6">tracer.py records</text>
+      <text class="mono" x="274" y="181" font-size="9.5" fill="#8fb6c6">every step</text>
+      <text class="mono" x="274" y="198" font-size="9.5" fill="#6dd3c9">in your browser</text>
+    </g>
+
+    <!-- stage 3 -->
+    <g>
+      <rect x="476" y="116" width="180" height="104" rx="12" fill="#0a3a40" stroke="#0b6c71"/>
+      <rect x="476" y="116" width="4" height="104" rx="2" fill="#0f969c"/>
+      <text class="sans" x="494" y="143" font-size="12" font-weight="600" fill="#f1f7f7">Trace JSON</text>
+      <text class="mono" x="494" y="164" font-size="9.5" fill="#8fb6c6">format 3, versioned</text>
+      <text class="mono" x="494" y="181" font-size="9.5" fill="#8fb6c6">full snapshots, stable</text>
+      <text class="mono" x="494" y="198" font-size="9.5" fill="#8fb6c6">object ids</text>
+    </g>
+
+    <!-- stage 4 -->
+    <g>
+      <rect x="696" y="116" width="180" height="104" rx="12" fill="#0a3a40" stroke="#0b6c71"/>
+      <rect x="696" y="116" width="4" height="104" rx="2" fill="#0f969c"/>
+      <text class="sans" x="714" y="143" font-size="12" font-weight="600" fill="#f1f7f7">Diff &amp; plan</text>
+      <text class="mono" x="714" y="164" font-size="9.5" fill="#8fb6c6">two snapshots become</text>
+      <text class="mono" x="714" y="181" font-size="9.5" fill="#8fb6c6">swap, shift, insert,</text>
+      <text class="mono" x="714" y="198" font-size="9.5" fill="#8fb6c6">compare, call, return</text>
+    </g>
+
+    <!-- stage 5 -->
+    <g>
+      <rect x="916" y="116" width="148" height="104" rx="12" fill="#0a3a40" stroke="#0b6c71"/>
+      <rect x="916" y="116" width="4" height="104" rx="2" fill="#0f969c"/>
+      <text class="sans" x="934" y="143" font-size="12" font-weight="600" fill="#f1f7f7">Animation stage</text>
+      <text class="mono" x="934" y="164" font-size="9.5" fill="#8fb6c6">draws only what</text>
+      <text class="mono" x="934" y="181" font-size="9.5" fill="#8fb6c6">the actions prove</text>
+      <text class="mono" x="934" y="198" font-size="9.5" fill="#6dd3c9">no Python here</text>
+    </g>
+
+    <text class="mono" x="40" y="252" font-size="9.5" fill="#5f8f93">SAME SNAPSHOT</text>
+    <text class="mono" x="40" y="268" font-size="9.5" fill="#8fb6c6">the code panel, variables, call tree, flowchart, timeline and stage all read one step view</text>
+
+    <rect x="760" y="242" width="96" height="22" rx="11" fill="#6da5c0" fill-opacity="0.10" stroke="#6da5c0" stroke-opacity="0.35"/>
+    <text class="sans" x="772" y="257" font-size="9.5" fill="#a9c6c6">no server</text>
+    <rect x="864" y="242" width="96" height="22" rx="11" fill="#6da5c0" fill-opacity="0.10" stroke="#6da5c0" stroke-opacity="0.35"/>
+    <text class="sans" x="876" y="257" font-size="9.5" fill="#a9c6c6">no account</text>
+    <rect x="968" y="242" width="96" height="22" rx="11" fill="#6da5c0" fill-opacity="0.10" stroke="#6da5c0" stroke-opacity="0.35"/>
+    <text class="sans" x="980" y="257" font-size="9.5" fill="#a9c6c6">never AI</text>
+  </g>
+
+  <rect x="0.5" y="0.5" width="1099" height="299" rx="18" fill="none" stroke="#294d61" stroke-opacity="0.6"/>
+</svg>

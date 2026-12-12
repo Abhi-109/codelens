@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="t d">
+  <title id="t">CodeLens — watch your code run, one step at a time</title>
+  <desc id="d">An animated banner: a Python bubble sort beside a stage where a list sorts itself into green settled cells, with a call frame, a console line and a moving playback head.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#05161a"/>
+      <stop offset="0.55" stop-color="#072e33"/>
+      <stop offset="1" stop-color="#041f24"/>
+    </linearGradient>
+    <radialGradient id="bloom-a" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#0f969c" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#0f969c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bloom-b" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#6da5c0" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#6da5c0" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#6da5c0" stroke-opacity="0.10" stroke-width="1"/>
+    </pattern>
+    <clipPath id="frame">
+      <rect width="1200" height="440" rx="26"/>
+    </clipPath>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <style>
+      .sans { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+      .mono { font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace; }
+      .kw { fill: #6dd3c9; }
+      .str { fill: #e8c07a; }
+      .dim { fill: #77989b; }
+      .cell { fill: #0a3a40; stroke: #294d61; }
+      .gold { stroke: #e8c07a; }
+    </style>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="440" fill="url(#bg)"/>
+    <rect width="1200" height="440" fill="url(#grid)"/>
+
+    <g filter="url(#soft)" opacity="0.85">
+      <ellipse cx="1040" cy="60" rx="260" ry="160" fill="url(#bloom-a)">
+        <animateTransform attributeName="transform" type="translate" values="0 0; -28 18; 0 0" dur="16s" repeatCount="indefinite"/>
+      </ellipse>
+      <ellipse cx="180" cy="420" rx="300" ry="150" fill="url(#bloom-b)">
+        <animateTransform attributeName="transform" type="translate" values="0 0; 26 -14; 0 0" dur="19s" repeatCount="indefinite"/>
+      </ellipse>
+    </g>
+
+    <!-- brand mark -->
+    <g transform="translate(64 52) scale(0.5)">
+      <path d="M37.5 31.2V32.5A5.5 5.5 0 0 1 32 38H16A5.5 5.5 0 0 1 10.5 32.5V15.5A5.5 5.5 0 0 1 16 10H32A5.5 5.5 0 0 1 37.5 15.5V16.8"
+            fill="none" stroke="#0f969c" stroke-width="6.4" stroke-linecap="round"/>
+      <circle cx="24" cy="24" r="3.9" fill="#0f969c"/>
+    </g>
+    <text class="sans" x="96" y="74" font-size="17" font-weight="600" fill="#f1f7f7" letter-spacing="0.2">CodeLens</text>
+    <rect x="252" y="58" width="234" height="24" rx="12" fill="#6da5c0" fill-opacity="0.10" stroke="#6da5c0" stroke-opacity="0.35"/>
+    <circle cx="268" cy="70" r="3.5" fill="#7fd1b9"/>
+    <text class="mono" x="278" y="74" font-size="10.5" fill="#a9c6c6">runs entirely in your browser</text>
+
+    <!-- headline -->
+    <text class="sans" x="64" y="148" font-size="41" font-weight="700" fill="#f1f7f7" letter-spacing="-0.8">Watch your code run,</text>
+    <text class="sans" x="64" y="194" font-size="41" font-weight="700" fill="#f1f7f7" letter-spacing="-0.8">one step at a time.</text>
+    <text class="sans" x="64" y="226" font-size="14.5" fill="#a9c6c6">Every value, comparison, swap, call and return, replayed from</text>
+    <text class="sans" x="64" y="247" font-size="14.5" fill="#a9c6c6">the engine's own trace. Nothing on screen is invented.</text>
+
+    <!-- code card -->
+    <rect x="60" y="270" width="482" height="152" rx="14" fill="#041c21" stroke="#163e46"/>
+    <circle cx="80" cy="290" r="3.5" fill="#ff9b96"/>
+    <circle cx="94" cy="290" r="3.5" fill="#e8c07a"/>
+    <circle cx="108" cy="290" r="3.5" fill="#7fd1b9"/>
+    <text class="mono" x="330" y="293" font-size="9.5" fill="#5d868a">bubble_sort.py</text>
+    <line x1="60" y1="302" x2="542" y2="302" stroke="#163e46"/>
+
+    <!-- moving next-line highlight -->
+    <rect x="68" y="310" width="466" height="21" rx="6" fill="#0f969c" fill-opacity="0.18">
+      <animate attributeName="y" dur="10s" repeatCount="indefinite" calcMode="discrete"
+               values="310;333;356;379;379;402" keyTimes="0;0.2;0.4;0.6;0.8;1"/>
+    </rect>
+
+    <text class="mono" x="74" y="325" font-size="10.5" fill="#5f8f93">1</text>
+    <text class="mono" x="94" y="325" font-size="10.5" fill="#a9c6c6">nums = <tspan class="str">[4, 2, 5, 1, 3]</tspan></text>
+
+    <text class="mono" x="74" y="348" font-size="10.5" fill="#5f8f93">2</text>
+    <text class="mono" x="94" y="348" font-size="10.5" fill="#a9c6c6"><tspan class="kw">for</tspan> i <tspan class="kw">in</tspan> range(len(nums)):</text>
+
+    <text class="mono" x="74" y="371" font-size="10.5" fill="#5f8f93">3</text>
+    <text class="mono" x="94" y="371" font-size="10.5" fill="#a9c6c6">    <tspan class="kw">for</tspan> j <tspan class="kw">in</tspan> range(len(nums) - i - 1):</text>
+
+    <text class="mono" x="74" y="394" font-size="10.5" fill="#5f8f93">4</text>
+    <text class="mono" x="94" y="394" font-size="10.5" fill="#a9c6c6">        <tspan class="kw">if</tspan> nums[j] &gt; nums[j + 1]:</text>
+
+    <text class="mono" x="74" y="417" font-size="10.5" fill="#5f8f93">5</text>
+    <text class="mono" x="94" y="417" font-size="10.5" fill="#a9c6c6">            nums[j], nums[j + 1] = nums[j + 1], nums[j]</text>
+
+    <!-- stage panel -->
+    <rect x="578" y="46" width="558" height="314" rx="18" fill="#041c21" stroke="#163e46"/>
+
+    <text class="sans" x="604" y="76" font-size="12.5" font-weight="600" fill="#8fb6c6" letter-spacing="0.9">ANIMATION</text>
+    <rect x="690" y="60" width="118" height="22" rx="11" fill="#6da5c0" fill-opacity="0.10" stroke="#6da5c0" stroke-opacity="0.35"/>
+    <text class="mono" x="699" y="75" font-size="9.5" fill="#a9c6c6">bubble sort · list</text>
+    <text class="mono" x="1054" y="75" font-size="10" fill="#8fb6c6" text-anchor="end">real trace</text>
+
+    <!-- call frames -->
+    <rect x="604" y="92" width="168" height="30" rx="9" fill="#0a3a40" stroke="#294d61"/>
+    <text class="mono" x="614" y="111" font-size="9.5" fill="#6dd3c9">bubble_sort(nums)</text>
+    <rect x="782" y="92" width="82" height="30" rx="9" fill="#0a3a40" stroke="#294d61"/>
+    <text class="mono" x="792" y="111" font-size="9.5" fill="#a9c6c6">j = 0</text>
+    <rect x="874" y="92" width="76" height="30" rx="9" fill="#0a3a40" stroke="#294d61"/>
+    <text class="mono" x="884" y="111" font-size="9.5" fill="#a9c6c6">i = 0</text>
+
+    <!-- lens: a focus frame around the row being inspected -->
+    <g>
+      <ellipse cx="866" cy="204" rx="196" ry="74" fill="#0f969c" fill-opacity="0.06"/>
+      <rect x="690" y="150" width="352" height="104" rx="20" fill="none" stroke="#6da5c0" stroke-opacity="0.42" stroke-width="1.2" stroke-dasharray="5 9">
+        <animate attributeName="stroke-dashoffset" values="0;-56" dur="3.4s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+
+    <!-- array: three truthful snapshots, cross-faded -->
+    <g class="mono" font-size="17" font-weight="600" text-anchor="middle">
+      <!-- A: [4,2,5,1,3] -->
+      <g>
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="spline"
+                 keyTimes="0;0.28;0.36;0.98;1" values="1;1;0;0;1"
+                 keySplines="0 0 1 1;0.4 0 0.6 1;0 0 1 1;0.4 0 0.6 1"/>
+        <g transform="translate(706 168)">
+          <rect width="56" height="56" rx="10" class="cell"/>
+          <rect x="-3" y="-3" width="62" height="62" rx="12" fill="none" class="gold" stroke-width="2" stroke-opacity="0.9">
+            <animate attributeName="stroke-opacity" values="0.35;1;0.35" dur="2.4s" repeatCount="indefinite"/>
+          </rect>
+          <text x="28" y="36" fill="#f1f7f7">4</text>
+          <text x="28" y="76" font-size="9.5" fill="#e8c07a">0</text>
+        </g>
+        <g transform="translate(772 168)">
+          <rect width="56" height="56" rx="10" class="cell"/>
+          <rect x="-3" y="-3" width="62" height="62" rx="12" fill="none" class="gold" stroke-width="2" stroke-opacity="0.9">
+            <animate attributeName="stroke-opacity" values="1;0.35;1" dur="2.4s" repeatCount="indefinite"/>
+          </rect>
+          <text x="28" y="36" fill="#f1f7f7">2</text>
+          <text x="28" y="76" font-size="9.5" fill="#e8c07a">1</text>
+        </g>
+        <g transform="translate(838 168)">
+          <rect width="56" height="56" rx="10" class="cell"/>
+          <text x="28" y="36" fill="#a9c6c6">5</text>
+          <text x="28" y="76" font-size="9.5" fill="#5f8f93">2</text>
+        </g>
+        <g transform="translate(904 168)">
+          <rect width="56" height="56" rx="10" class="cell"/>
+          <text x="28" y="36" fill="#a9c6c6">1</text>
+          <text x="28" y="76" font-size="9.5" fill="#5f8f93">3</text>
+        </g>
+        <g transform="translate(970 168)">
+          <rect width="56" height="56" rx="10" class="cell"/>
+          <text x="28" y="36" fill="#a9c6c6">3</text>
+          <text x="28" y="76" font-size="9.5" fill="#5f8f93">4</text>
+        </g>
+      </g>
+
+      <!-- B: [2,4,1,3,5], the swapped pair wearing the blue ring -->
+      <g opacity="0">
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="spline"
+                 keyTimes="0;0.36;0.42;0.62;0.70;1" values="0;0;1;1;0;0"
+                 keySplines="0 0 1 1;0.4 0 0.6 1;0 0 1 1;0.4 0 0.6 1;0 0 1 1"/>
+        <g transform="translate(706 168)">
+          <rect width="56" height="56" rx="10" class="cell"/>
+          <text x="28" y="36" fill="#f1f7f7">2</text>
+          <text x="28" y="76" font-size="9.5" fill="#7fd1b9">0</text>
+        </g>
+        <g transform="translate(772 168)">
+          <rect width="56" height="56" rx="10" class="cell"/>
+          <rect x="-3" y="-3" width="62" height="62" rx="12" fill="none" stroke="#6da5c0" stroke-width="2"/>
+          <text x="28" y="36" fill="#f1f7f7">4</text>
+          <text x="28" y="76" font-size="9.5" fill="#6da5c0">1</text>
+        </g>
+        <g transform="translate(838 168)">
+          <rect width="56" height="56" rx="10" class="cell"/>
+          <text x="28" y="36" fill="#a9c6c6">1</text>
+          <text x="28" y="76" font-size="9.5" fill="#5f8f93">2</text>
+        </g>
+        <g transform="translate(904 168)">
+          <rect width="56" height="56" rx="10" class="cell"/>
+          <text x="28" y="36" fill="#a9c6c6">3</text>
+          <text x="28" y="76" font-size="9.5" fill="#5f8f93">3</text>
+        </g>
+        <g transform="translate(970 168)">
+          <rect width="56" height="56" rx="10" class="cell"/>
+          <text x="28" y="36" fill="#a9c6c6">5</text>
+          <text x="28" y="76" font-size="9.5" fill="#5f8f93">4</text>
+        </g>
+      </g>
+
+      <!-- C: [1,2,3,4,5], every position proven settled -->
+      <g opacity="0">
+        <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="spline"
+                 keyTimes="0;0.66;0.72;0.94;1" values="0;0;1;1;0"
+                 keySplines="0 0 1 1;0.4 0 0.6 1;0 0 1 1;0.4 0 0.6 1"/>
+        <g transform="translate(706 168)">
+          <rect width="56" height="56" rx="10" fill="#0f3b34" stroke="#7fd1b9"/>
+          <text x="28" y="36" fill="#f1f7f7">1</text>
+          <text x="28" y="76" font-size="9.5" fill="#7fd1b9">0</text>
+        </g>
+        <g transform="translate(772 168)">
+          <rect width="56" height="56" rx="10" fill="#0f3b34" stroke="#7fd1b9"/>
+          <text x="28" y="36" fill="#f1f7f7">2</text>
+          <text x="28" y="76" font-size="9.5" fill="#7fd1b9">1</text>
+        </g>
+        <g transform="translate(838 168)">
+          <rect width="56" height="56" rx="10" fill="#0f3b34" stroke="#7fd1b9"/>
+          <text x="28" y="36" fill="#f1f7f7">3</text>
+          <text x="28" y="76" font-size="9.5" fill="#7fd1b9">2</text>
+        </g>
+        <g transform="translate(904 168)">
+          <rect width="56" height="56" rx="10" fill="#0f3b34" stroke="#7fd1b9"/>
+          <text x="28" y="36" fill="#f1f7f7">4</text>
+          <text x="28" y="76" font-size="9.5" fill="#7fd1b9">3</text>
+        </g>
+        <g transform="translate(970 168)">
+          <rect width="56" height="56" rx="10" fill="#0f3b34" stroke="#7fd1b9"/>
+          <text x="28" y="36" fill="#f1f7f7">5</text>
+          <text x="28" y="76" font-size="9.5" fill="#7fd1b9">4</text>
+        </g>
+      </g>
+    </g>
+
+    <text class="sans" x="866" y="270" font-size="12.5" fill="#a9c6c6" text-anchor="middle">4 is greater than 2, so they swap.</text>
+
+    <!-- console -->
+    <rect x="604" y="286" width="506" height="44" rx="10" fill="#02171b" stroke="#163e46"/>
+    <text class="mono" x="616" y="303" font-size="9" fill="#5f8f93">OUTPUT</text>
+    <text class="mono" x="616" y="320" font-size="11.5" fill="#a9c6c6">[1, 2, 3, 4, 5]</text>
+    <rect x="716" y="309" width="6" height="12" fill="#6dd3c9">
+      <animate attributeName="opacity" values="1;1;0;0;1" dur="1.1s" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- transport -->
+    <rect x="604" y="344" width="506" height="4" rx="2" fill="#163e46"/>
+    <rect x="604" y="344" height="4" rx="2" fill="#6da5c0">
+      <animate attributeName="width" values="40;506;506;40" dur="12s" repeatCount="indefinite" calcMode="spline"
+               keySplines="0.4 0 0.6 1;0 0 1 1;0.4 0 0.6 1"/>
+    </rect>
+    <circle cx="640" cy="346" r="5" fill="#6dd3c9"/>
+    <g transform="translate(1116 338)">
+      <path d="M0 0l6 4-6 4z" fill="#8fb6c6"/>
+    </g>
+  </g>
+
+  <rect x="0.5" y="0.5" width="1199" height="439" rx="26" fill="none" stroke="#294d61" stroke-opacity="0.5"/>
+</svg>

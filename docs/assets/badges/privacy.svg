@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="214" height="24" viewBox="0 0 214 24" role="img" aria-label="privacy: no account, no server">
+  <rect x="0.5" y="0.5" width="213" height="23" rx="11.5" fill="#0a3a40" stroke="#294d61"/>
+  <circle cx="12" cy="12" r="3" fill="#7fd1b9"/>
+  <text x="22" y="16" font-size="11" fill="#8fb6c6" font-family="'Segoe UI', system-ui, sans-serif">privacy</text>
+  <text x="70" y="16" font-size="10" fill="#f1f7f7" font-family="ui-monospace, Menlo, Consolas, monospace">no account · no server</text>
+</svg>
