@@ -139,10 +139,10 @@ test('two inserts produce the same frames and ids', () => {
   assert.equal(once.state.nextId, 5, 'the new node consumed id 4');
 });
 
-test('the splay dispatcher routes insert and refuses other operations', () => {
+test('the splay dispatcher routes insert and refuses unknown operations', () => {
   const viaDispatcher = splayFrames(treeOf([10]), 'insert', { value: 5 });
   assert.equal(viaDispatcher.state.root.value, 5);
-  assert.match(splayFrames(treeOf([10]), 'delete', { value: 5 }).error, /Unsupported/);
+  assert.match(splayFrames(treeOf([10]), 'rotate', { value: 5 }).error, /Unsupported/);
 });
 
 test('insert refuses a key that is not a number', () => {

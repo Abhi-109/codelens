@@ -17,7 +17,7 @@
  */
 
 import { clone, frame } from './frames.js';
-import { makeNode, maxNodeId, rotateLeft, rotateRight } from './tree.js';
+import { makeNode, maxNode, maxNodeId, rotateLeft, rotateRight } from './tree.js';
 
 /** The chain root → … → value, stopping at the first match. A miss returns the
  *  whole search path, so its last node is the one to splay. */
@@ -346,8 +346,232 @@ export function insertFrames(state, input) {
   return { state: { root: splayed.root, nextId }, frames };
 }
 
+/**
+ * Delete by splaying the key to the root, then joining its two subtrees.
+ *
+ * The join is the interesting part: the largest key in the left subtree is
+ * splayed to the root of the whole tree, which leaves the doomed key as that
+ * node's right child with no left child. Unlinking it is then one pointer
+ * change. Every intermediate snapshot is a real BST, so nothing is hidden.
+ * A missing key is splayed like a search miss and reported, not deleted.
+ */
+export function deleteFrames(state, input) {
+  const value = Number(input?.value);
+  if (!Number.isFinite(value)) return { error: 'Type a number first.' };
+
+  const root = state?.root ? clone(state.root) : null;
+  const nextId = Number.isInteger(state?.nextId) ? state.nextId : maxNodeId(root) + 1;
+  const frames = [];
+
+  if (!root) {
+    frames.push(
+      frame(
+        { root, nextId },
+        `The tree is empty; ${value} is not here, so there is nothing to delete.`,
+        {},
+        { phase: 'done', deleted: false, missing: true, value, nodeCount: 0, rotations: 0 },
+      ),
+    );
+    return { state: { root, nextId }, frames };
+  }
+
+  const trail = [];
+  let at = root;
+  while (at) {
+    trail.push(at);
+    frames.push(
+      frame(
+        { root, nextId },
+        `Compare ${value} with ${at.value}: ${value === at.value ? 'found it' : value < at.value ? 'go left' : 'go right'}.`,
+        { compare: [at.id] },
+        {
+          phase: 'compare',
+          node: at.id,
+          value,
+          depth: trail.length - 1,
+          path: trail.map((node) => node.id),
+        },
+      ),
+    );
+    if (value === at.value) break;
+    at = value < at.value ? at.left : at.right;
+  }
+
+  const found = Boolean(at && at.value === value);
+  const lifted = trail[trail.length - 1];
+  const pathIds = trail.map((node) => node.id);
+
+  if (!found) {
+    const missed = splayToRoot(root, lifted.value, { frames, pathIds, nextId });
+    frames.push(
+      frame(
+        { root: missed.root, nextId },
+        `${value} is not in the tree; nothing to delete. ${lifted.value} is now the root after ${missed.rotations} rotation${missed.rotations === 1 ? '' : 's'}.`,
+        { compare: [lifted.id] },
+        {
+          phase: 'done',
+          deleted: false,
+          missing: true,
+          node: lifted.id,
+          value,
+          rotations: missed.rotations,
+          nodeCount: countNodes(missed.root),
+          path: pathIds,
+        },
+      ),
+    );
+    return { state: { root: missed.root, nextId }, frames };
+  }
+
+  const splayed = splayToRoot(root, value, { frames, pathIds, nextId });
+  let current = splayed.root;
+  let rotations = splayed.rotations;
+
+  frames.push(
+    frame(
+      { root: current, nextId },
+      `${value} is the root now. Remove it and join what is left.`,
+      { target: [current.id] },
+      { phase: 'delete', node: current.id, value, rotations, path: pathIds },
+    ),
+  );
+
+  if (!current.left) {
+    const next = current.right;
+    frames.push(
+      frame(
+        { root: next, nextId },
+        `${value} has no left subtree, so its right subtree becomes the tree. ${countNodes(next)} node${countNodes(next) === 1 ? '' : 's'}.`,
+        { deleted: [current.id] },
+        {
+          phase: 'done',
+          deleted: true,
+          node: current.id,
+          value,
+          rotations,
+          nodeCount: countNodes(next),
+          path: pathIds,
+        },
+      ),
+    );
+    return { state: { root: next, nextId }, frames };
+  }
+
+  if (!current.right) {
+    const next = current.left;
+    frames.push(
+      frame(
+        { root: next, nextId },
+        `${value} has no right subtree, so its left subtree becomes the tree. ${countNodes(next)} node${countNodes(next) === 1 ? '' : 's'}.`,
+        { deleted: [current.id] },
+        {
+          phase: 'done',
+          deleted: true,
+          node: current.id,
+          value,
+          rotations,
+          nodeCount: countNodes(next),
+          path: pathIds,
+        },
+      ),
+    );
+    return { state: { root: next, nextId }, frames };
+  }
+
+  const leftMax = maxNode(current.left);
+  frames.push(
+    frame(
+      { root: current, nextId },
+      `Split at ${value}. Join the two subtrees by splaying the largest key in the left subtree, ${leftMax.value}, to the root.`,
+      { target: [current.id], successor: [leftMax.id] },
+      {
+        phase: 'split',
+        node: current.id,
+        value,
+        joined: leftMax.id,
+        rotations,
+        path: pathIds,
+      },
+    ),
+  );
+
+  const joined = splayToRoot(current, leftMax.value, {
+    frames,
+    pathIds,
+    nextId,
+    rotations,
+    lead: 'Join: ',
+  });
+  rotations = joined.rotations;
+  const rootAfterJoin = joined.root;
+  const removed = rootAfterJoin.right;
+  if (!removed || removed.value !== value) {
+    return { error: `Internal join error at ${value}.` };
+  }
+  const next = { ...rootAfterJoin, right: removed.right };
+  frames.push(
+    frame(
+      { root: next, nextId },
+      `Unlink ${value}; ${leftMax.value} keeps its left subtree and takes the old right subtree. ${countNodes(next)} nodes, ${rotations} rotations.`,
+      { deleted: [removed.id] },
+      {
+        phase: 'done',
+        deleted: true,
+        node: removed.id,
+        value,
+        joined: leftMax.id,
+        rotations,
+        nodeCount: countNodes(next),
+        path: pathIds,
+      },
+    ),
+  );
+
+  return { state: { root: next, nextId }, frames };
+}
+
+/* Datasets are replayed through real insertions, so a preset can never show a
+ * shape the model would not build. Each one ends with the last inserted key at
+ * the root, which is exactly what a splay tree should look like. */
+export const SPLAY_PRESETS = {
+  zig: {
+    label: 'Zig (2 keys)',
+    values: [10, 20],
+  },
+  zigzag: {
+    label: 'Zig-zag on insert',
+    values: [10, 30, 20],
+  },
+  zigzig: {
+    label: 'Right chain (zig-zig)',
+    values: [10, 20, 30, 40, 50],
+  },
+  worked: {
+    label: 'Seven keys (last access at root)',
+    values: [50, 30, 70, 20, 40, 60, 80],
+  },
+};
+
+/** Build a preset from an empty tree, recording every insertion frame. */
+export function loadFrames(state, input) {
+  const preset = SPLAY_PRESETS[input?.preset];
+  if (!preset) return { error: `Unknown Splay dataset: ${input?.preset}.` };
+
+  let current = { root: null, nextId: 1 };
+  const frames = [];
+  for (const value of preset.values) {
+    const result = insertFrames(current, { value });
+    if (result.error) return result;
+    frames.push(...result.frames);
+    current = result.state;
+  }
+  return { state: current, frames };
+}
+
 export function splayFrames(state, op, input) {
   if (op === 'find') return findFrames(state, input);
   if (op === 'insert') return insertFrames(state, input);
+  if (op === 'delete') return deleteFrames(state, input);
+  if (op === 'load') return loadFrames(state, input);
   return { error: `Unsupported Splay operation: ${op}.` };
 }

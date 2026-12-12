@@ -2,10 +2,10 @@
 gsd_state_version: "1.0"
 current_phase: "12"
 status: in_progress
-stopped_at: Phase 12 task 6a complete (Splay search and insert); 6b and 7-8 remain.
+stopped_at: Phase 12 task 6b complete (Splay delete, registry, presets, sweep); 7-8 remain.
 last_updated: "2026-12-11T00:00:00.000Z"
 last_activity: 2026-12-11
-last_activity_desc: Phase 12 task 6a complete
+last_activity_desc: Phase 12 task 6b complete
 state_head: f86c79e145f030458326c6f27060846bc7da1199
 progress:
   total_phases: 3
@@ -27,11 +27,11 @@ See: .planning/PROJECT.md (updated 2026-10-26)
 ## Current Position
 
 Phase: 12 — IN PROGRESS
-Plan: task 6a of 8
-Status: Splay search and insert stories complete; delete, registry and presets next
-Last activity: 2026-12-11 — Phase 12 task 6a complete
+Plan: task 6b of 8
+Status: Splay lab complete: find/insert/delete, four datasets, randomised sweep
+Last activity: 2026-12-11 — Phase 12 task 6b complete
 
-Progress: [████████░░] 75%
+Progress: [█████████░] 88%
 
 ## Accumulated Context
 

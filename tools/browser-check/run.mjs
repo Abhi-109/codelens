@@ -1544,7 +1544,7 @@ async function productPages(browser) {
 
   await openRoute(browser, "/visualizer/data-structures");
   await browser.waitFor(
-    'document.querySelectorAll(".ds-item").length === 8',
+    'document.querySelectorAll(".ds-item").length === 9',
     15000,
     "the structure list",
   );
@@ -1552,12 +1552,13 @@ async function productPages(browser) {
     '[...document.querySelectorAll(".ds-item-name")].map((el) => el.textContent)',
   );
   check(
-    cards.length === 8 &&
+    cards.length === 9 &&
       cards.includes("Binary search tree") &&
       cards.includes("AVL tree") &&
+      cards.includes("Splay tree") &&
       cards.includes("Graph") &&
       cards.includes("Hash table"),
-    "all eight structures are offered",
+    "all nine structures are offered",
     cards.join(", "),
   );
   await browser.screenshot("ds-index");
@@ -2546,7 +2547,7 @@ async function avlLab(browser) {
   // index to force a fresh seeded run for the second preset.
   await openRoute(browser, "/visualizer/data-structures");
   await browser.waitFor(
-    'document.querySelectorAll(".ds-item").length === 8',
+    'document.querySelectorAll(".ds-item").length === 9',
     10000,
     "the structure list before the delete check",
   );
@@ -2645,7 +2646,7 @@ async function avlLab(browser) {
   // 390 px: reload the zig-zag preset so the rotation card is on screen.
   await openRoute(browser, "/visualizer/data-structures");
   await browser.waitFor(
-    'document.querySelectorAll(".ds-item").length === 8',
+    'document.querySelectorAll(".ds-item").length === 9',
     10000,
     "the structure list before the phone AVL check",
   );

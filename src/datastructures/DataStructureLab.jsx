@@ -37,7 +37,7 @@ function startingInputs(structure) {
 
 /** A lesson may deep-link to a prepared dataset: ?preset=colliders. The model
  *  owns the dataset, so the page cannot invent one that the engine rejects. */
-const SEEDED_TYPES = new Set(['hash-table', 'avl']);
+const SEEDED_TYPES = new Set(['hash-table', 'avl', 'splay']);
 
 function seededRun(type) {
   if (!SEEDED_TYPES.has(type)) return null;

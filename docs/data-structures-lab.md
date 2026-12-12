@@ -220,6 +220,20 @@ the node moving. A duplicate is refused before anything is attached: the state
 is unchanged, no node id is consumed, and the final frame says the tree keeps
 one copy.
 
+Deletion also starts with a splay. Once the key is the root, one missing side
+makes the other side the tree. With two children, the largest key in the left
+subtree is splayed to the root of the whole tree; the doomed key ends up as its
+right child with no left child, so unlinking it is one pointer change. Every
+frame in that sequence is a real BST with every surviving key, and a missing
+key is splayed like a search miss and reported as not deleted.
+
+The lab registers `splay` with Insert, Find, Delete and Load dataset. Four
+datasets (`zig`, `zigzag`, `zigzig`, `worked`) are replayed from an empty tree
+through real insertions, so each ends with its last inserted key at the root.
+`npm run test:js` also runs a seeded sweep of more than 6,000 find/insert/delete
+operations, checking search order, unique ids, the expected node count, an
+accessed key at the root and that the last frame equals the engine state.
+
 A rotation frame also carries the tree from before the turn in
 `detail.before`. The view uses it twice: as a dashed outline of where each node
 came from, and as the **Before** pane of a rotation card whose **After** pane is
@@ -448,6 +462,15 @@ in a browser measures noise.
 - `splayInsert.test.mjs` — the first insert, splaying a new leaf, zig-zig and
   zig-zag during insert, the refused duplicate leaving state and ids untouched,
   the rotation count, deterministic ids and the dispatcher.
+- `splayDelete.test.mjs` — the only node, a missing key, both empty-side
+  branches, the two-children join through the left maximum, valid intermediate
+  BSTs, ids, determinism and the last frame.
+- `splayPresets.test.mjs` — the registry entry, every dataset ending at its
+  expected root, loading replacing the old tree, the end-to-end operations and
+  searching a seeded tree.
+- `splaySweep.test.mjs` — 260 seeded sequences (6,240 operations) plus seeded
+  runs: order, id and count invariants, accessed key at the root, last-frame
+  equality and deterministic replay.
 - `avlPresets.test.mjs` — the registry entry and its operations, every dataset
   building a valid AVL tree with deterministic ids, the balance cases each
   preset promises, loading replacing instead of merging, and refusal of an

@@ -12,6 +12,7 @@
 
 import { clone, frame } from './frames.js';
 import { AVL_PRESETS, avlFrames } from './avl.js';
+import { SPLAY_PRESETS, splayFrames } from './splay.js';
 import { HASH_START, HASH_FUNCTIONS, HASH_PRESETS, HASH_STRATEGIES, UNIVERSAL_SEED, hashTableFrames } from './hashTable.js';
 
 const keys = (values) => values.map(String);
@@ -1013,6 +1014,33 @@ export const STRUCTURES = [
       },
     ],
     run: avlFrames,
+  },
+  {
+    type: 'splay',
+    name: 'Splay tree',
+    blurb:
+      'Search, insert and delete, and watch every access splay its node to the root: zig, zig-zig or zig-zag.',
+    limits: 'amortised balance only; the tree stores no heights and can be a chain after sorted accesses.',
+    start: { root: null, nextId: 1 },
+    operations: [
+      { id: 'insert', label: 'Insert', fields: [{ name: 'value', label: 'Value', default: 42 }] },
+      { id: 'find', label: 'Find', fields: [{ name: 'value', label: 'Value', default: 42 }] },
+      { id: 'delete', label: 'Delete', fields: [{ name: 'value', label: 'Value', default: 42 }] },
+      {
+        id: 'load',
+        label: 'Load dataset',
+        fields: [
+          select(
+            'preset',
+            'Dataset',
+            'worked',
+            Object.entries(SPLAY_PRESETS).map(([value, preset]) => ({ value, label: preset.label })),
+          ),
+        ],
+        advanced: true,
+      },
+    ],
+    run: splayFrames,
   },
   {
     type: 'graph',

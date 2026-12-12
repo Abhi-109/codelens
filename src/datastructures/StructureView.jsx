@@ -177,11 +177,19 @@ function QueueView({ state, marks }) {
 
 /* --- Binary search tree --------------------------------------------------- */
 
-/* The legend names only the roles this frame actually uses. */
-const ROLE_LEGEND = [
+/* The legend names only the roles this frame actually uses. Splay roles mean
+   access/parent/grandparent, so the labels follow the tree type. */
+const AVL_ROLE_LEGEND = [
   ['z', 'z · unbalanced'],
   ['y', 'y · heavy child'],
   ['x', 'x · case child'],
+  ['target', 'target · delete'],
+  ['successor', 'successor'],
+];
+const SPLAY_ROLE_LEGEND = [
+  ['z', 'z · accessed'],
+  ['y', 'y · parent'],
+  ['x', 'x · grandparent'],
   ['target', 'target · delete'],
   ['successor', 'successor'],
 ];
@@ -250,15 +258,17 @@ function RotationCard({ state, detail, keyOf }) {
   );
 }
 
-function TreeView({ state, marks, detail }) {
+function TreeView({ state, marks, detail, type }) {
   if (!state.root) return <Empty>The tree is empty. Insert a value to start it.</Empty>;
-  // A node with an id is an AVL node: its stable key is the id, so a rotation
-  // glides the same node. The plain BST has no ids and keeps using its value.
-  const avl = state.root.id !== undefined;
-  const keyOf = avl ? (at) => at.id : (at) => String(at.value);
+  // A node with an id keeps that stable key, so a rotation glides the same
+  // node. The plain BST has no ids and keeps using its value.
+  const keyed = state.root.id !== undefined;
+  const metrics = type === 'avl';
+  const keyOf = keyed ? (at) => at.id : (at) => String(at.value);
   const { nodes, links, width, height } = layoutTree(state.root, { keyOf });
   const ghost = detail?.ghost && nodes.find((entry) => entry.key === detail.ghost.id);
-  const usedRoles = ROLE_LEGEND.filter(([kind]) => marks[kind]?.length);
+  const legend = type === 'splay' ? SPLAY_ROLE_LEGEND : AVL_ROLE_LEGEND;
+  const usedRoles = legend.filter(([kind]) => marks[kind]?.length);
   // The pre-rotation outline is drawn only when a frame recorded one.
   const before =
     detail?.phase === 'rotate' && detail.before
@@ -329,7 +339,7 @@ function TreeView({ state, marks, detail }) {
               <text x="0" y="0" dy="0.35em" textAnchor="middle">
                 {entry.node.value}
               </text>
-              {avl && typeof entry.node.height === 'number' ? (
+              {metrics && typeof entry.node.height === 'number' ? (
                 <>
                   <text className="ds-node-height" x="23" y="-9">
                     h{entry.node.height}
@@ -733,7 +743,7 @@ function summaryOf(type, state, marks) {
     }
     return `Queue from front: ${state.values.join(', ') || 'empty'}.`;
   }
-  if (type === 'bst' || type === 'avl') {
+  if (type === 'bst' || type === 'avl' || type === 'splay') {
     const values = [];
     const walk = (at) => {
       if (!at) return;
@@ -742,6 +752,10 @@ function summaryOf(type, state, marks) {
       walk(at.right);
     };
     walk(state.root);
+    if (type === 'splay') {
+      const root = state.root ? ` Root ${state.root.value}.` : '';
+      return `Splay tree in order: ${values.join(', ') || 'empty'}.${root}${visited}`;
+    }
     const label = type === 'avl' ? 'AVL tree' : 'Binary search tree';
     const tall = type === 'avl' ? ` Height ${state.root?.height ?? 0}.` : '';
     return `${label} in order: ${values.join(', ') || 'empty'}.${tall}${visited}`;
@@ -761,6 +775,7 @@ export default function StructureView({ type, state, marks = emptyMarks, detail 
     queue: QueueView,
     bst: TreeView,
     avl: TreeView,
+    splay: TreeView,
     graph: GraphView,
     'hash-table': HashView,
   }[type];
@@ -772,7 +787,7 @@ export default function StructureView({ type, state, marks = emptyMarks, detail 
       {type === 'linked-list' && state.values.length === 0 ? (
         <Empty>The list is empty. Prepend or append a value to start it.</Empty>
       ) : (
-        <View state={state} marks={marks} detail={detail} />
+        <View state={state} marks={marks} detail={detail} type={type} />
       )}
     </div>
   );
