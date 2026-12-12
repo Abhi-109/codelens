@@ -16,10 +16,11 @@ import { Link } from '../router.jsx';
 import { PageHeader } from '../shell/AppShell.jsx';
 import { NotFoundState } from '../shell/states.jsx';
 import { STRUCTURES, applyOperation, initialState, structureByType } from './model.js';
-import StructureView from './StructureView.jsx';
+import StructureView, { TreeCompare } from './StructureView.jsx';
 import HashTableExtras from './HashTableExtras.jsx';
 import { noMarks } from './frames.js';
 import { treeDetailRows } from './treeDetail.js';
+import { compareDataset, comparePair } from './treeCompare.js';
 import './datastructures.css';
 
 const STEP_MS = 750;
@@ -171,6 +172,18 @@ function Lab({ structure }) {
   const [error, setError] = useState(null);
   const [playing, setPlaying] = useState(false);
   const [inputs, setInputs] = useState(() => startingInputs(structure));
+  const [showCompare, setShowCompare] = useState(false);
+
+  // The compare panel is a dataset comparison, fixed when the page mounts:
+  // the URL's preset for this page, or the page's own default sequence.
+  const compare = useMemo(() => {
+    if (structure.type !== 'avl' && structure.type !== 'splay') return null;
+    const preset = new URLSearchParams(window.location.search).get('preset');
+    const dataset = compareDataset(structure.type, preset);
+    if (dataset.error) return null;
+    const pair = comparePair(dataset.values);
+    return pair.error ? null : pair;
+  }, [structure.type]);
 
   const frame = run?.frames[run.index] ?? null;
   const viewState = frame?.state ?? state;
@@ -331,6 +344,19 @@ function Lab({ structure }) {
               Showing {run.label.toLowerCase()} · step {run.index + 1} of {run.frames.length}. The
               structure keeps its final state when you move back.
             </p>
+          ) : null}
+          {compare ? (
+            <div className="ds-compare-block">
+              <button
+                type="button"
+                className="ds-btn"
+                aria-expanded={showCompare}
+                onClick={() => setShowCompare((open) => !open)}
+              >
+                {showCompare ? 'Hide comparison' : `Compare with ${structure.type === 'avl' ? 'Splay' : 'AVL'}`}
+              </button>
+              {showCompare ? <TreeCompare comparison={compare} type={structure.type} /> : null}
+            </div>
           ) : null}
         </section>
       </div>

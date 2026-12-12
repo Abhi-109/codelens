@@ -2,10 +2,10 @@
 gsd_state_version: "1.0"
 current_phase: "12"
 status: in_progress
-stopped_at: Phase 12 task 7 complete (Splay browser checks); 8a-8c remain.
+stopped_at: Phase 12 task 8a complete (tree compare panel); 8b-8c remain.
 last_updated: "2026-12-12T00:00:00.000Z"
 last_activity: 2026-12-12
-last_activity_desc: Phase 12 task 7 complete
+last_activity_desc: Phase 12 task 8a complete
 state_head: f86c79e145f030458326c6f27060846bc7da1199
 progress:
   total_phases: 3
@@ -27,11 +27,11 @@ See: .planning/PROJECT.md (updated 2026-10-26)
 ## Current Position
 
 Phase: 12 — IN PROGRESS
-Plan: task 7 of 8
-Status: Splay browser checks green: splaying, cards, delete join, narrow screen
-Last activity: 2026-12-12 — Phase 12 task 7 complete
+Plan: task 8a of 8
+Status: AVL and Splay compare panel: same inserts, measured facts, stacked at 390 px
+Last activity: 2026-12-12 — Phase 12 task 8a complete
 
-Progress: [█████████░] 94%
+Progress: [█████████▌] 96%
 
 ## Accumulated Context
 
@@ -57,6 +57,7 @@ Progress: [█████████░] 94%
 - Phase 12: every AVL frame carries the engine's `detail` (phase, case, roles, rotation, height, balance, before); the view only renders it.
 - Phase 12: an AVL insertion stops after one rotation event (single or double), and a double rotation is two before/after pairs.
 - Phase 12: browser checks read the splay screen-reader summary from `.ds-view .ds-sr`, not the page heading, and they seek within the run that recorded a frame before asserting on it.
+- Phase 12: compare mode builds both trees from a dataset with the real engines and labels every fact as measured; it is not a synchronised second playhead.
 
 ### Pending Todos
 
@@ -80,5 +81,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-12-12
-Stopped at: Phase 12 task 7 complete; all gates green (browser 320/320), work committed and pushed. Next: task 8a, compare mode.
+Stopped at: Phase 12 task 8a complete; all gates green (browser 320/320), work committed and pushed. Next: task 8b, prediction and spoken summary.
 Resume file: None

@@ -186,6 +186,7 @@ const AVL_ROLE_LEGEND = [
   ['target', 'target · delete'],
   ['successor', 'successor'],
 ];
+const COMPARE_KEYS = ['avl', 'splay'];
 const SPLAY_ROLE_LEGEND = [
   ['z', 'z · accessed'],
   ['y', 'y · parent'],
@@ -196,7 +197,7 @@ const SPLAY_ROLE_LEGEND = [
 
 /** A compact before/after diagram. Keys are real; the rotation's roles keep
  *  their border shape so the same node is recognisable in both panes. */
-function MiniTree({ root, keyOf, roles, label }) {
+export function MiniTree({ root, keyOf, roles, label }) {
   const layout = layoutTree(root, { keyOf });
   const roleOf = (key) =>
     Object.entries(roles ?? {}).find(([, id]) => String(id) === String(key))?.[0] ?? null;
@@ -255,6 +256,41 @@ function RotationCard({ state, detail, keyOf }) {
         <MiniTree root={state.root} keyOf={keyOf} roles={detail.roles} label="After" />
       </div>
     </figure>
+  );
+}
+
+/* The compare panel: the same insertion sequence built by both tree engines.
+   It shows the engines' final states and their measured facts; it never
+   replays a playhead or draws a step either engine did not record. */
+const byId = (at) => at.id;
+const TREE_NAMES = { avl: 'AVL', splay: 'Splay' };
+
+export function TreeCompare({ comparison, type }) {
+  if (!comparison) return null;
+  return (
+    <section className="ds-compare" aria-labelledby="ds-compare-title">
+      <h3 id="ds-compare-title">AVL vs Splay</h3>
+      <p className="ds-compare-source">
+        Same inserts, in order: {comparison.values.join(', ')}.
+      </p>
+      <div className="ds-compare-panes">
+        {COMPARE_KEYS.map((kind) => {
+          const tree = comparison[kind];
+          return (
+            <div
+              key={kind}
+              className={`ds-compare-pane${kind === type ? ' is-current' : ''}`}
+            >
+              <MiniTree root={tree.state.root} keyOf={byId} label={TREE_NAMES[kind]} />
+              <p className="ds-compare-facts">
+                Height {tree.facts.height} · root {tree.facts.root} · {tree.facts.count} keys ·{' '}
+                {tree.facts.rotations} rotations to build
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 

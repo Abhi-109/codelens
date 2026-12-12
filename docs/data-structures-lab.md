@@ -254,6 +254,27 @@ zig-zig and zig, then deletes a two-children key and steps into the split/join
 frame and back out. It also checks a missing delete, both themes, reduced
 motion and the 390 px layout.
 
+## Comparing the two trees
+
+The AVL and Splay pages have a **Compare** button that builds both trees from
+the same insertion sequence and puts them side by side. The sequence is the
+page's own dataset when the URL carries a preset (`?preset=sorted`); otherwise
+it is that page's default (AVL `zigzag`, Splay `worked`). A dataset that
+belongs to the other lab is not a preset this page can build, so it falls back
+to the default rather than being guessed at.
+
+Each pane is drawn by the same `MiniTree` the rotation card uses, from the
+state the real `insertFrames` returned for that type. The line under it is
+measured from that state: tree height (walked from the root, not the stored AVL
+bookkeeping), root key, key count, and the number of rotation frames the
+engine recorded while building. Nothing in the comparison is derived from the
+other tree or from the source text.
+
+The panel is a dataset comparison, not a second playhead: it always shows the
+sequence named in its caption, whatever the user has done to the tree since.
+Synchronised stepping is not offered. The button carries `aria-expanded`, and
+the panel stacks to one column at 390 px.
+
 ## Hash table semantics
 
 Keys are exact, case-sensitive strings (trimmed, at most 24 characters). Values
@@ -476,6 +497,10 @@ in a browser measures noise.
 - `splayPresets.test.mjs` — the registry entry, every dataset ending at its
   expected root, loading replacing the old tree, the end-to-end operations and
   searching a seeded tree.
+- `treeCompare.test.mjs` — both engines build the same key set from several
+  sequences; sorted inserts stay shallow in AVL but become a chain in Splay;
+  every fact equals the built state and the recorded rotation frames; datasets
+  and their fallback; determinism.
 - `splaySweep.test.mjs` — 260 seeded sequences (6,240 operations) plus seeded
   runs: order, id and count invariants, accessed key at the root, last-frame
   equality and deterministic replay.

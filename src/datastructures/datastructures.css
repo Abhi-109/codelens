@@ -1306,6 +1306,61 @@
   color: var(--text);
 }
 
+/* --- Compare panel -------------------------------------------------------- */
+
+.ds-compare-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.ds-compare {
+  width: 100%;
+}
+
+.ds-compare h3 {
+  margin: 0 0 var(--space-1);
+  font: 600 11px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-h);
+}
+
+.ds-compare-source {
+  margin: 0 0 var(--space-3);
+  color: var(--text);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.ds-compare-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.ds-compare-pane {
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+}
+
+.ds-compare-pane.is-current {
+  border-color: var(--accent-border);
+}
+
+.ds-compare-facts {
+  margin: var(--space-2) 0 0;
+  color: var(--text);
+  font: 11px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 860px) {
   .ds-lab {
     grid-template-columns: minmax(0, 1fr);
@@ -1337,6 +1392,10 @@
   .ds-role {
     padding: 0 6px;
     font-size: 10px;
+  }
+
+  .ds-compare-panes {
+    grid-template-columns: minmax(0, 1fr);
   }
 
 
