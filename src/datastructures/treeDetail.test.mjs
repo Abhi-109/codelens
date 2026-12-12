@@ -81,6 +81,19 @@ test('absent fields are omitted but real zeros are shown', () => {
   assert.deepEqual(minimal, [{ term: 'Phase', value: 'find' }]);
 });
 
+test('splay depth, levels left and rotation count are printed verbatim', () => {
+  const rows = treeDetailRows({
+    phase: 'rotate',
+    case: 'zig-zig',
+    depth: 4,
+    remaining: 3,
+    rotations: 0,
+  });
+  assert.equal(valueOf(rows, 'Depth'), '4');
+  assert.equal(valueOf(rows, 'Levels left'), '3');
+  assert.equal(valueOf(rows, 'Rotations'), '0', 'a zero rotation count is still shown');
+});
+
 test('the mapping does not mutate the frame detail it is given', () => {
   const detail = {
     phase: 'copy',

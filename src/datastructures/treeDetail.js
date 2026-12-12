@@ -51,6 +51,9 @@ export function treeDetailRows(detail) {
   );
   add('Height', typeof detail.height === 'number' ? detail.height : undefined);
   add('Balance', typeof detail.balance === 'number' ? detail.balance : undefined);
+  add('Depth', typeof detail.depth === 'number' ? detail.depth : undefined);
+  add('Levels left', typeof detail.remaining === 'number' ? detail.remaining : undefined);
+  add('Rotations', typeof detail.rotations === 'number' ? detail.rotations : undefined);
 
   return rows;
 }

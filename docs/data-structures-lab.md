@@ -193,6 +193,27 @@ The role legend below the tree lists only the roles marked in the current
 frame, and each chip repeats its role in border shape (z solid, y dashed, x
 dotted) so the legend works without colour.
 
+## Splay tree
+
+A splay tree stores no balance. Every operation is a search descent followed by
+rotations that lift the accessed node — or, on a miss, the last node visited —
+to the root. `splay.js` authors those rotations as steps:
+
+- **zig** — the parent is the root; one rotation lifts the node.
+- **zig-zig** — node and parent lean the same way; the grandparent rotates
+  first (the parent moves up), then the parent rotates.
+- **zig-zag** — they lean opposite ways; the parent rotates toward the node,
+  then the grandparent does.
+
+Each rotation frame records `splay`/`case`, `roles` (`z` is the accessed node,
+`y` its parent, `x` the grandparent), the `rotation`, the rotation count so far,
+the node's current `depth`, the `remaining` levels to climb, and the tree from
+before the turn. The readout prints depth, levels left and rotations, so the
+countdown and the cost of an access are visible rather than inferred.
+
+A hit is splayed after the search. A miss splays the last node visited and the
+final frame says the key is absent. An empty tree records one miss.
+
 A rotation frame also carries the tree from before the turn in
 `detail.before`. The view uses it twice: as a dashed outline of where each node
 came from, and as the **Before** pane of a rotation card whose **After** pane is
@@ -414,6 +435,10 @@ in a browser measures noise.
   values are printed verbatim (a deliberately wrong height proves no
   recalculation), root pivots, the delete classification, omitted fields and
   real zeros, no mutation, and a real rotation frame.
+- `splaySearch.test.mjs` — the three splay steps and their counts: a zig, a
+  zig-zig whose grandparent rotates first, a zig-zag with both directions, the
+  depth/remaining countdown, hit and miss splaying, the before trees, the
+  engine state on the last frame, determinism and no mutation.
 - `avlPresets.test.mjs` — the registry entry and its operations, every dataset
   building a valid AVL tree with deterministic ids, the balance cases each
   preset promises, loading replacing instead of merging, and refusal of an
