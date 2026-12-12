@@ -2895,6 +2895,209 @@ async function splayLab(browser) {
     "a duplicate is refused and the tree keeps one copy",
     `${String(duplicate.text).slice(0, 70)} | ${duplicate.values.length} keys`,
   );
+
+  // --- the worked dataset: zig-zag, then the join on a two-children delete ---
+  await openRoute(browser, "/visualizer/data-structures");
+  await browser.waitFor(
+    'document.querySelectorAll(".ds-item").length === 9',
+    10000,
+    "the structure list before the Splay preset check",
+  );
+  await openRoute(browser, "/visualizer/data-structures/splay?preset=worked");
+  await browser.waitFor('document.querySelector(".ds-tree")', 15000, "the worked Splay preset");
+  const worked = await readSplay(browser);
+  await browser.setValue('input[aria-label="Lab step"]', worked.stepMax);
+  await sleep(400);
+  const seven = await readSplay(browser);
+  check(
+    sortedNumbers(seven.values).join(",") === "20,30,40,50,60,70,80" && seven.values.length === 7,
+    "the worked Splay dataset loads seven keys",
+    seven.values.join(","),
+  );
+
+  await browser.setValue('input[aria-label="Find Value"]', 30);
+  await browser.clickText("Find");
+  await sleep(250);
+  const zigzagRun = await readSplay(browser);
+  const cases = [];
+  const counts = [];
+  let zigzagIndex = -1;
+  let sawZeroRemaining = false;
+  for (let index = 0; index <= zigzagRun.stepMax; index += 1) {
+    await browser.setValue('input[aria-label="Lab step"]', index);
+    await sleep(45);
+    const frame = await readSplay(browser);
+    if (frame.rows.Case && !cases.includes(frame.rows.Case)) cases.push(frame.rows.Case);
+    if (frame.rows.Phase === "rotate") counts.push(Number(frame.rows.Rotations));
+    if (frame.rows["Levels left"] === "0") sawZeroRemaining = true;
+    if (zigzagIndex < 0 && frame.rows.Case === "zig-zag" && frame.card) {
+      zigzagIndex = index;
+    }
+  }
+  check(
+    ["zig-zag", "zig-zig", "zig"].every((name) => cases.includes(name)),
+    "one access records zig-zag, zig-zig and zig",
+    cases.join(","),
+  );
+  check(
+    counts.length > 1 &&
+      counts.every((count, position) => position === 0 || count === counts[position - 1] + 1),
+    "the rotation count climbs one per rotation",
+    counts.join(","),
+  );
+  check(sawZeroRemaining, "the countdown reaches zero at the root", String(sawZeroRemaining));
+  check(zigzagIndex >= 0, "the zig-zag rotation gets its own before/after card", String(zigzagIndex));
+
+  // Reduced motion on this rotation frame: no glide, ghost outline still drawn.
+  // It has to run while this find run is the current one; the slider index
+  // belongs to the run that recorded it.
+  await browser.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+  });
+  if (zigzagIndex >= 0) {
+    await browser.setValue('input[aria-label="Lab step"]', zigzagIndex);
+  }
+  await sleep(400);
+  const still = await readSplay(browser);
+  check(
+    (still.transition === "0s" || parseFloat(still.transition) < 0.001) && still.outlines > 0,
+    "reduced motion jumps but keeps the ghost outline",
+    `transition ${still.transition}, outlines ${still.outlines}`,
+  );
+  await browser.screenshot("splay-reduced");
+  await browser.send("Emulation.setEmulatedMedia", { features: [] });
+
+  // Delete a key that still has both children after that access: the join is
+  // its own frame, and Back/Next must land on it exactly.
+  await browser.setValue('input[aria-label="Delete Value"]', 40);
+  await browser.clickText("Delete");
+  await sleep(250);
+  const deleteRun = await readSplay(browser);
+  let splitIndex = -1;
+  let splitDetail = null;
+  let orderHeld = true;
+  let lastCount = null;
+  for (let index = 0; index <= deleteRun.stepMax; index += 1) {
+    await browser.setValue('input[aria-label="Lab step"]', index);
+    await sleep(45);
+    const frame = await readSplay(browser);
+    const sorted = sortedNumbers(frame.values);
+    if (sorted.some((value, position) => position > 0 && sorted[position - 1] > value)) orderHeld = false;
+    if (frame.values.length && (frame.values.length !== lastCount) && lastCount !== null) {
+      // the node count may only drop by one, and only on the final unlink
+      if (frame.values.length < lastCount - 1) orderHeld = false;
+    }
+    if (frame.values.length) lastCount = frame.values.length;
+    if (splitIndex < 0 && /Split at 40/.test(frame.text ?? "")) {
+      splitIndex = index;
+      splitDetail = frame.detail;
+    }
+  }
+  check(orderHeld, "every delete frame keeps the keys in search-tree order");
+  check(splitIndex >= 0, "the two-children delete records the split and join step", String(splitIndex));
+
+  await browser.setValue('input[aria-label="Lab step"]', deleteRun.stepMax);
+  await sleep(400);
+  const removed = await readSplay(browser);
+  check(
+    sortedNumbers(removed.values).join(",") === "20,30,50,60,70,80" &&
+      /Unlink 40/.test(removed.text ?? "") &&
+      (removed.spoken ?? "").includes("Root 30"),
+    "the two-children delete unlinks the key and joins the subtrees",
+    `${String(removed.spoken).slice(0, 70)} | ${String(removed.text).slice(0, 60)}`,
+  );
+  check(removed.minDistance > 20, "the joined tree keeps its nodes apart", String(Math.round(removed.minDistance)));
+
+  if (splitIndex >= 0) {
+    await browser.setValue('input[aria-label="Lab step"]', splitIndex);
+    await sleep(400);
+    await browser.click('[aria-label="Previous lab step"]');
+    await sleep(350);
+    const beforeSplit = await readSplay(browser);
+    check(beforeSplit.stepValue === splitIndex - 1, "Back leaves the split frame", String(beforeSplit.stepValue));
+    await browser.click('[aria-label="Next lab step"]');
+    await sleep(350);
+    const afterSplit = await readSplay(browser);
+    check(
+      afterSplit.detail === splitDetail && afterSplit.stepValue === splitIndex,
+      "Next restores the split frame exactly",
+      `${afterSplit.stepValue} | ${String(afterSplit.text).slice(0, 60)}`,
+    );
+    await browser.screenshot("splay-delete");
+    await browser.setValue('input[aria-label="Lab step"]', deleteRun.stepMax);
+    await sleep(350);
+  }
+
+  // A missing key is splayed like a search miss and nothing is removed.
+  await browser.setValue('input[aria-label="Delete Value"]', 85);
+  await browser.clickText("Delete");
+  await sleep(250);
+  const missingRun = await readSplay(browser);
+  await browser.setValue('input[aria-label="Lab step"]', missingRun.stepMax);
+  await sleep(400);
+  const missing = await readSplay(browser);
+  check(
+    missing.values.length === 6 &&
+      (missing.spoken ?? "").includes("Root 80") &&
+      /not in the tree; nothing to delete/.test(missing.text ?? ""),
+    "deleting a missing key removes nothing",
+    `${String(missing.spoken).slice(0, 60)} | ${String(missing.text).slice(0, 70)}`,
+  );
+
+  // Both themes.
+  const toggle = () =>
+    browser.evaluate(`(() => {
+      const el = [...document.querySelectorAll("button")].find((button) =>
+        (button.getAttribute("aria-label") ?? "").startsWith("Switch to"),
+      );
+      if (!el) return false;
+      el.click();
+      return true;
+    })()`);
+  const dark = await readSplay(browser);
+  check(await toggle(), "the Splay lab has the theme switch");
+  await sleep(350);
+  const light = await readSplay(browser);
+  check(
+    light.theme !== dark.theme && light.values.length === dark.values.length,
+    "the splay tree survives the light theme",
+    `${dark.theme} -> ${light.theme}`,
+  );
+  check(!light.overflow, "the Splay lab does not overflow in light theme");
+  await toggle();
+  await sleep(300);
+
+  // 390 px: a fresh worked run, then the zig-zag card on screen.
+  await openRoute(browser, "/visualizer/data-structures");
+  await browser.waitFor(
+    'document.querySelectorAll(".ds-item").length === 9',
+    10000,
+    "the structure list before the phone Splay check",
+  );
+  await browser.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await openRoute(browser, "/visualizer/data-structures/splay?preset=worked");
+  await browser.waitFor('document.querySelector(".ds-tree")', 15000, "the phone-width Splay lab");
+  await browser.setValue('input[aria-label="Find Value"]', 30);
+  await browser.clickText("Find");
+  await sleep(250);
+  await browser.setValue('input[aria-label="Lab step"]', zigzagIndex >= 0 ? zigzagIndex : 0);
+  await sleep(450);
+  const phone = await readSplay(browser);
+  check(!phone.overflow, "the Splay lab fits a 390 px screen");
+  check(phone.minDistance > 12, "the phone-width splay tree keeps its nodes apart", String(Math.round(phone.minDistance)));
+  check(
+    !phone.card || phone.cardWidth <= 390,
+    "the splay rotation card fits the phone width",
+    `${Math.round(phone.cardWidth)}px, overflow ${phone.overflow}`,
+  );
+  await browser.screenshot("splay-390");
+  await browser.send("Emulation.clearDeviceMetricsOverride");
+  await sleep(400);
 }
 
 async function releaseRegressions(browser) {

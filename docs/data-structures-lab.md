@@ -246,6 +246,14 @@ edges are redrawn. Under `prefers-reduced-motion: reduce` the transition is
 removed and the playhead jumps, but the ghost outline and the card stay: they
 are recorded data, not animation.
 
+`npm run check:browser` drives the Splay page itself: it loads the right-chain
+dataset, finds the deepest key (a zig-zig card with the role legend), checks
+the rotation count and the countdown, then a miss, an insert and a refused
+duplicate. On the worked dataset it records one access containing zig-zag,
+zig-zig and zig, then deletes a two-children key and steps into the split/join
+frame and back out. It also checks a missing delete, both themes, reduced
+motion and the 390 px layout.
+
 ## Hash table semantics
 
 Keys are exact, case-sensitive strings (trimmed, at most 24 characters). Values
@@ -496,4 +504,7 @@ in a browser measures noise.
   On the AVL page it steps into an LR double rotation and back again, checks
   the before/after card, the ghost outline, the warning text on an unbalanced
   node, a two-children delete ghost with Back/Next, node separation, the 390 px
-  layout, both themes and reduced motion.
+  layout, both themes and reduced motion. On the Splay page it checks the
+  zig-zig and zig-zag cards, the rotation-count climb and countdown, hit, miss,
+  insert and duplicate, the two-children delete join with Back/Next, a missing
+  delete, both themes, reduced motion and the 390 px layout.
