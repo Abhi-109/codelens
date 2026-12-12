@@ -17,7 +17,7 @@
  */
 
 import { clone, frame } from './frames.js';
-import { maxNodeId, rotateLeft, rotateRight } from './tree.js';
+import { makeNode, maxNodeId, rotateLeft, rotateRight } from './tree.js';
 
 /** The chain root → … → value, stopping at the first match. A miss returns the
  *  whole search path, so its last node is the one to splay. */
@@ -223,7 +223,131 @@ export function findFrames(state, input) {
   return { state: { root: splayed.root, nextId }, frames };
 }
 
+/**
+ * Insert one value, then splay it to the root. A duplicate is refused before
+ * anything is attached, so the tree is untouched and no id is consumed.
+ */
+export function insertFrames(state, input) {
+  const value = Number(input?.value);
+  if (!Number.isFinite(value)) return { error: 'Type a number first.' };
+
+  const root = state?.root ? clone(state.root) : null;
+  let nextId = Number.isInteger(state?.nextId) ? state.nextId : maxNodeId(root) + 1;
+  const frames = [];
+
+  if (!root) {
+    const only = makeNode(value, nextId);
+    nextId += 1;
+    frames.push(
+      frame(
+        { root: only, nextId },
+        `Insert ${value} as the root. 1 node, 0 rotations.`,
+        { inserted: [only.id] },
+        {
+          phase: 'done',
+          inserted: true,
+          node: only.id,
+          value,
+          nodeCount: 1,
+          rotations: 0,
+          depth: 0,
+          path: [only.id],
+        },
+      ),
+    );
+    return { state: { root: only, nextId }, frames };
+  }
+
+  const trail = [];
+  let at = root;
+  while (at) {
+    trail.push(at);
+    frames.push(
+      frame(
+        { root, nextId },
+        `Compare ${value} with ${at.value}: ${value === at.value ? 'found it' : value < at.value ? 'go left' : 'go right'}.`,
+        { compare: [at.id] },
+        {
+          phase: 'compare',
+          node: at.id,
+          value,
+          depth: trail.length - 1,
+          path: trail.map((node) => node.id),
+        },
+      ),
+    );
+    if (value === at.value) {
+      frames.push(
+        frame(
+          { root, nextId },
+          `${value} is already in the tree; a splay tree keeps one copy.`,
+          { found: [at.id] },
+          {
+            phase: 'done',
+            duplicate: true,
+            node: at.id,
+            value,
+            nodeCount: countNodes(root),
+            rotations: 0,
+            path: trail.map((node) => node.id),
+          },
+        ),
+      );
+      return { state: { root, nextId }, frames };
+    }
+    const next = value < at.value ? at.left : at.right;
+    if (!next) break;
+    at = next;
+  }
+
+  const parent = trail[trail.length - 1];
+  const leaf = makeNode(value, nextId);
+  nextId += 1;
+  if (value < parent.value) parent.left = leaf;
+  else parent.right = leaf;
+  const pathIds = [...trail.map((node) => node.id), leaf.id];
+
+  frames.push(
+    frame(
+      { root, nextId },
+      `Insert ${value} as a new leaf under ${parent.value}, then splay it to the root.`,
+      { inserted: [leaf.id] },
+      {
+        phase: 'insert',
+        inserted: true,
+        node: leaf.id,
+        value,
+        nodeCount: countNodes(root),
+        depth: trail.length,
+        path: pathIds,
+      },
+    ),
+  );
+
+  const splayed = splayToRoot(root, value, { frames, pathIds, nextId });
+  frames.push(
+    frame(
+      { root: splayed.root, nextId },
+      `Inserted ${value}. It is now the root after ${splayed.rotations} rotation${splayed.rotations === 1 ? '' : 's'}. ${countNodes(splayed.root)} nodes.`,
+      { inserted: [leaf.id] },
+      {
+        phase: 'done',
+        inserted: true,
+        node: leaf.id,
+        value,
+        nodeCount: countNodes(splayed.root),
+        rotations: splayed.rotations,
+        depth: 0,
+        path: pathIds,
+      },
+    ),
+  );
+
+  return { state: { root: splayed.root, nextId }, frames };
+}
+
 export function splayFrames(state, op, input) {
   if (op === 'find') return findFrames(state, input);
+  if (op === 'insert') return insertFrames(state, input);
   return { error: `Unsupported Splay operation: ${op}.` };
 }

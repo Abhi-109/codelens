@@ -214,6 +214,12 @@ countdown and the cost of an access are visible rather than inferred.
 A hit is splayed after the search. A miss splays the last node visited and the
 final frame says the key is absent. An empty tree records one miss.
 
+Insertion descends like a search, attaches the new leaf, then splays it to the
+root by the same rules; the insert frame and the rotations that follow it show
+the node moving. A duplicate is refused before anything is attached: the state
+is unchanged, no node id is consumed, and the final frame says the tree keeps
+one copy.
+
 A rotation frame also carries the tree from before the turn in
 `detail.before`. The view uses it twice: as a dashed outline of where each node
 came from, and as the **Before** pane of a rotation card whose **After** pane is
@@ -439,6 +445,9 @@ in a browser measures noise.
   zig-zig whose grandparent rotates first, a zig-zag with both directions, the
   depth/remaining countdown, hit and miss splaying, the before trees, the
   engine state on the last frame, determinism and no mutation.
+- `splayInsert.test.mjs` — the first insert, splaying a new leaf, zig-zig and
+  zig-zag during insert, the refused duplicate leaving state and ids untouched,
+  the rotation count, deterministic ids and the dispatcher.
 - `avlPresets.test.mjs` — the registry entry and its operations, every dataset
   building a valid AVL tree with deterministic ids, the balance cases each
   preset promises, loading replacing instead of merging, and refusal of an
