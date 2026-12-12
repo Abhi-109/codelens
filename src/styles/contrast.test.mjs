@@ -112,6 +112,12 @@ const PAIRS = [
   ['--accent', '--bg', 4.5, 'accent link on the page'],
   ['--accent', '--surface', 4.5, 'accent link on a panel'],
   ['--accent', '--code-bg', 4.5, 'accent text on a code panel'],
+  ['--accent', '--raised', 4.5, 'accent text on a raised card'],
+  ['--text', '--raised', 4.5, 'body text on a raised card'],
+  // The swap/change cyan is read as text in step labels, not only as a
+  // canvas stroke, so it has to clear AA on every reading surface.
+  ['--teal', '--bg', 4.5, 'swap/change text on the page'],
+  ['--teal', '--surface', 4.5, 'swap/change text on a panel'],
   ['--ok', '--surface', 4.5, 'success text'],
   ['--warn', '--surface', 4.5, 'warning text'],
   ['--danger', '--surface', 4.5, 'error text'],
@@ -185,9 +191,10 @@ test('the accent does both of its jobs legibly: as text, and as a fill under whi
   // surface while white sinks into a filled button; darken it and the button
   // wins while the links fall under AA. On a dark surface no single colour
   // can hold both (the window does not overlap), so the roles are split into
-  // --accent and --accent-fill. On a light surface they coincide at #3b5bff,
-  // which is why this test checks the *outcome* rather than insisting the two
-  // tokens always differ: what must hold is that both jobs stay legible.
+  // --accent and --accent-fill. On the ink-wash light surface they coincide
+  // at #3f566c, which is why this test checks the *outcome* rather than
+  // insisting the two tokens always differ: what must hold is that both jobs
+  // stay legible.
   for (const [theme, vars] of Object.entries(themes)) {
     const white = [255, 255, 255, 1];
     const asFill = contrast(white, colour('--accent-fill', vars));

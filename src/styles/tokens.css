@@ -6,11 +6,15 @@
    src/theme.js. :root alone is the light default, so a browser without the
    attribute still gets a finished theme rather than a broken half-state.
 
-   Two palettes, designed separately: charcoal and warm paper. Both are
-   measured by styles/contrast.test.mjs, so a value here cannot quietly fall
-   under WCAG. Execution colour has one meaning each - blue acts, gold
-   compares, green is proven settled, red failed - and those three never
-   borrow from the brand accent. */
+   Two palettes, designed separately: "Ink wash" (light) — cream paper,
+   charcoal ink, slate-blue accent — and "Under the moonlight" (dark) —
+   periwinkle to deep indigo. Both are measured by styles/contrast.test.mjs,
+   so a value here cannot quietly fall under WCAG. Execution colour has one
+   meaning each - accent acts, gold compares, green is proven settled, cyan
+   marks a swap/change, red failed - and none of those ever borrow from the
+   brand accent. Token names are stable across palettes: --teal and --violet
+   keep their names even though their values are now the ink-wash and
+   moonlight equivalents. */
 
 :root {
   /* 4px spacing scale. Every gap in the app is one of these. */
@@ -38,43 +42,44 @@
   --control-md: 34px;
 
   /* Subtle borders, not heavy shadows. Shadows only for things that float. */
-  --shadow-sm: 0 1px 2px rgb(15 23 42 / 6%);
-  --shadow-md: 0 8px 24px rgb(15 23 42 / 10%);
+  --shadow-sm: 0 1px 2px rgb(43 43 43 / 8%);
+  --shadow-md: 0 18px 48px rgb(43 43 43 / 14%);
 
   --dur-fast: 120ms;
   --dur-med: 200ms;
 }
 
-/* --- Light: sea glass, blush, deep teal ------------------------------- */
+/* --- Light: "Ink wash" — cream paper, charcoal ink, slate blue ---------- */
 
 :root,
 [data-theme='light'] {
   color-scheme: light;
 
-  /* The supplied light palette: #F7CBCA blush, #DDD3D3 warm grey,
-     #F1F7F7 sea glass, #D5E5E5 mint, #BDD7D8 pool, #5D6B6B slate.
-     Body ink is a shade deeper than the slate so it also clears AA on the
-     mint code panel; the slate itself stays for quiet labels and rules. */
-  --bg: #f1f7f7;
-  --surface: #f1f7f7;
-  --raised: #d5e5e5;
-  --border: #bdd7d8;
-  --border-strong: #5d6b6b;
+  /* The ink-wash palette: #FFFFE3 paper, #CBCBCB grey, #4A4A4A charcoal
+     ink, #6D8196 slate blue. Body ink is the palette's charcoal so it clears
+     AA on every surface; the slate stays for quiet labels, rules, large
+     graphics (3.95:1) and the primary-button hover. */
+  --bg: #ffffe3;
+  --surface: #ffffe3;
+  --raised: #efefcf;
+  --border: #cbcbcb;
+  --border-strong: #767676;
 
-  --text: #3f5252;
-  --text-h: #294d61;
-  --accent: #0b6c71;
-  --accent-fill: #0b6c71;
-  --accent-bg: rgb(12 112 117 / 8%);
-  --accent-border: rgb(12 112 117 / 32%);
-  --code-bg: #d5e5e5;
+  --text: #4a4a4a;
+  --text-h: #2b2b2b;
+  --accent: #3f566c;
+  --accent-fill: #3f566c;
+  --accent-bg: rgb(63 86 108 / 8%);
+  --accent-border: rgb(63 86 108 / 32%);
+  --code-bg: #e6e6c8;
 
-  /* Brand: deep teal on sea glass. */
-  --logo-mark: #0b6c71;
-  --logo-word: #294d61;
+  /* Brand: slate ink on cream. */
+  --logo-mark: #3f566c;
+  --logo-word: #2b2b2b;
 
-  /* Accents. Dark enough to read as text on a panel. */
-  --teal: #0b6c71;
+  /* Token names kept from the old palette, values are the ink-wash ones.
+     --teal is the swap/change cyan, dark enough to read as text on paper. */
+  --teal: #0e6b73;
   --violet: #5a4b7c;
 
   /* The control-flow canvas colours its five shape families. Every one of
@@ -82,7 +87,7 @@
      family stops being distinguishable, which is the whole point of the
      colour. Decisions and loops take --edge-back, already the colour of the
      arrow that loops back to them. */
-  --slate: #5d6b6b;
+  --slate: #6d8196;
   --copper: #a9553d;
 
   /* Status. Measured, not guessed. */
@@ -99,106 +104,114 @@
   --compare-bg: rgb(138 90 0 / 9%);
 
   /* Text on top of the accent colour. */
-  --on-accent: #f1f7f7;
+  --on-accent: #ffffe3;
 
-  /* Primary buttons are deep teal on sea glass. */
-  --btn-primary-bg: #294d61;
-  --btn-primary-fg: #f1f7f7;
-  --btn-primary-hover-bg: #0b6c71;
+  /* Primary buttons are slate ink on cream. The hover steps lighter than the
+     base but is darkened past the palette's #6d8196 until the cream label
+     clears 4.5:1 (the palette value measured 3.95:1). */
+  --btn-primary-bg: #3f566c;
+  --btn-primary-fg: #ffffe3;
+  --btn-primary-hover-bg: #5d7085;
 
-  /* Hero: a blush bloom over sea glass, with a pool-teal counterweight. */
-  --hero-wash-a: rgb(247 203 202 / 72%);
-  --hero-wash-b: rgb(15 150 156 / 16%);
+  /* Hero: a slate-blue bloom over cream, with a grey counterweight. */
+  --hero-wash-a: rgb(109 129 150 / 22%);
+  --hero-wash-b: rgb(203 203 203 / 55%);
 
   /* Execution-graph edge colours, by meaning. */
-  --edge-call: #0b6c71;
+  --edge-call: #3f566c;
   --edge-return: #2f6b4f;
   --edge-back: #8a5a00;
   --edge-error: #a53533;
 
   /* One colour per call depth, so nested calls can be told apart. */
   --call-0: #5a4b7c;
-  --call-1: #0b6c71;
+  --call-1: #0e6b73;
   --call-2: #a9553d;
-  --call-3: #294d61;
+  --call-3: #3f566c;
   --call-4: #8a4f6b;
   --call-5: #2f6b4f;
 
-  --focus: #0b6c71;
+  --focus: #3f566c;
 
-  --shadow-sm: 0 1px 2px rgb(41 77 97 / 8%);
-  --shadow-md: 0 18px 48px rgb(41 77 97 / 14%);
+  --shadow-sm: 0 1px 2px rgb(43 43 43 / 8%);
+  --shadow-md: 0 18px 48px rgb(43 43 43 / 14%);
 }
 
-/* --- Dark: deep-water teal, shallow-water light ----------------------- */
+/* --- Dark: "Under the moonlight" — periwinkle to deep indigo ------------ */
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* The supplied dark palette: #05161A abyss, #072E33 deep, #0C7075 lagoon,
-     #0F969C current, #6DA5C0 shallows, #294D61 reef. */
-  --bg: #05161a;
-  --surface: #072e33;
-  --raised: #0a3a40;
-  --border: #163e46;
-  --border-strong: #294d61;
+  /* The moonlight palette: #292966 indigo, #5C5C99 dusk, #A3A3CC haze,
+     #CCCCFF periwinkle. Panels sit one step above the page so cards read
+     without a shadow. */
+  --bg: #14143a;
+  --surface: #1d1d4d;
+  --raised: #292966;
+  --border: #34347a;
+  --border-strong: #7676b8;
 
-  --text: #a9c6c6;
-  --text-h: #f1f7f7;
+  --text: #b4b4dd;
+  --text-h: #ccccff;
   /* Accent as *text* on a dark surface. The fill the light label sits on goes
      the other way, so it keeps its own token. */
-  --accent: #6da5c0;
-  --accent-fill: #0c7075;
-  --accent-bg: rgb(109 165 192 / 12%);
-  --accent-border: rgb(109 165 192 / 40%);
-  --code-bg: #041f24;
+  --accent: #9d9dff;
+  --accent-fill: #5c5c99;
+  --accent-bg: rgb(157 157 255 / 12%);
+  --accent-border: rgb(157 157 255 / 40%);
+  --code-bg: #0f0f2e;
 
-  /* Brand: current teal mark, sea-glass wordmark. */
-  --logo-mark: #0f969c;
-  --logo-word: #f1f7f7;
+  /* Brand: periwinkle mark on indigo. */
+  --logo-mark: #9d9dff;
+  --logo-word: #ccccff;
 
-  --teal: #6da5c0;
-  --violet: #a9b8e8;
+  /* Token names kept from the old palette, values are the moonlight ones.
+     --teal is the swap/change cyan, lifted for a dark surface. */
+  --teal: #5eead4;
+  --violet: #c4b5fd;
 
-  --slate: #8fb6c6;
-  --copper: #f0a07c;
+  --slate: #a3a3cc;
+  --copper: #fdba74;
 
   /* Status on a dark surface: lighter tints, same meanings. */
-  --ok: #7fd1b9;
-  --warn: #f1c27d;
-  --danger: #ff9b96;
-  --danger-bg: rgb(255 155 150 / 10%);
+  --ok: #6ee7b7;
+  --warn: #ffd479;
+  --danger: #ff9ab0;
+  --danger-bg: rgb(255 154 176 / 10%);
 
   /* Gold: a recorded comparison. One gold works for both roles here. */
-  --compare: #e8c07a;
-  --compare-ring: #e8c07a;
-  --compare-bg: rgb(232 192 122 / 12%);
+  --compare: #ffd479;
+  --compare-ring: #ffd479;
+  --compare-bg: rgb(255 212 121 / 12%);
 
-  --on-accent: #f1f7f7;
+  /* Text on top of the accent colour. White, not the palette's #ccccff:
+     the periwinkle label on the #5c5c99 fill measured 3.96:1; white clears
+     4.5:1 (6.1:1) and keeps the palette fills untouched. */
+  --on-accent: #ffffff;
 
-  /* Primary buttons are shallow water with abyss ink. */
-  --btn-primary-bg: #6da5c0;
-  --btn-primary-fg: #05161a;
-  --btn-primary-hover-bg: #8fbed4;
+  /* Primary buttons are periwinkle with indigo ink. */
+  --btn-primary-bg: #9d9dff;
+  --btn-primary-fg: #14143a;
+  --btn-primary-hover-bg: #b4b4ff;
 
-  /* Hero: lagoon bloom with a shallow-water rim. */
-  --hero-wash-a: rgb(15 150 156 / 26%);
-  --hero-wash-b: rgb(109 165 192 / 14%);
+  /* Hero: periwinkle bloom with a dusk counterweight. */
+  --hero-wash-a: rgb(157 157 255 / 22%);
+  --hero-wash-b: rgb(92 92 153 / 24%);
 
-  --edge-call: #6da5c0;
-  --edge-return: #7fd1b9;
-  --edge-back: #e8c07a;
-  --edge-error: #ff9b96;
+  --edge-call: #9d9dff;
+  --edge-return: #6ee7b7;
+  --edge-back: #ffd479;
+  --edge-error: #ff9ab0;
 
-  /* The same six call colours, lifted for a dark surface. */
-  --call-0: #b9a7e8;
-  --call-1: #6dd3c9;
-  --call-2: #f0a07c;
+  /* The same six call colours, tuned for a dark surface. */
+  --call-0: #c4b5fd;
+  --call-1: #5eead4;
+  --call-2: #fdba74;
   --call-3: #93c5fd;
   --call-4: #f9a8d4;
   --call-5: #86efac;
 
-  --focus: #6da5c0;
+  --focus: #9d9dff;
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
   --shadow-md: 0 18px 48px rgb(0 0 0 / 48%);
