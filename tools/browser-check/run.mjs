@@ -2673,6 +2673,230 @@ async function avlLab(browser) {
   await sleep(400);
 }
 
+/* --- Splay: find/insert/delete, readout, both themes, narrow -------------- */
+
+const readSplay = (browser) =>
+  browser.evaluate(`(() => {
+    const text = (selector) => document.querySelector(selector)?.textContent ?? null;
+    const val = (selector) => [...document.querySelectorAll(selector)].map((el) => el.textContent);
+    const rows = Object.fromEntries(
+      [...document.querySelectorAll('.ds-detail-pair')].map((pair) => [
+        pair.querySelector('dt')?.textContent ?? '',
+        pair.querySelector('dd')?.textContent ?? '',
+      ]),
+    );
+    const circles = [...document.querySelectorAll('.ds-tree > .ds-tree-node > circle')].map((c) => {
+      const r = c.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    let minDistance = Infinity;
+    for (let i = 0; i < circles.length; i += 1) {
+      for (let j = i + 1; j < circles.length; j += 1) {
+        const d = Math.hypot(circles[i].x - circles[j].x, circles[i].y - circles[j].y);
+        if (d < minDistance) minDistance = d;
+      }
+    }
+    const slider = document.querySelector('input[aria-label="Lab step"]');
+    const node = document.querySelector('.ds-tree-node');
+    const card = document.querySelector('.ds-rotation-card');
+    return {
+      values: val('.ds-tree > .ds-tree-node > text:first-of-type'),
+      marks: [...document.querySelectorAll('.ds-tree > .ds-tree-node')].map((el) => el.getAttribute('class')),
+      roles: val('.ds-tree-legend .ds-role'),
+      detail: text('.ds-detail'),
+      rows,
+      text: text('.ds-text'),
+      spoken: text('.ds-view .ds-sr'),
+      card: card?.textContent ?? null,
+      panes: val('.ds-rotation-panes figcaption'),
+      cardWidth: card ? card.getBoundingClientRect().width : 0,
+      outlines: document.querySelectorAll('.ds-ghost-node').length,
+      badges: document.querySelectorAll('.ds-node-height, .ds-node-balance').length,
+      stepValue: slider ? Number(slider.value) : 0,
+      stepMax: slider ? Number(slider.max) : 0,
+      minDistance,
+      transition: node ? getComputedStyle(node).transitionDuration : null,
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      theme: document.documentElement.getAttribute('data-theme'),
+    };
+  })()`);
+
+const sortedNumbers = (values) => [...values].map(Number).sort((a, b) => a - b);
+
+async function splayLab(browser) {
+  console.log("\n--- Splay: splaying, rotation card, delete join, themes and narrow ---");
+
+  await openRoute(browser, "/visualizer/data-structures/splay?preset=zigzig");
+  await browser.waitFor('document.querySelector(".ds-tree")', 15000, "the Splay lab");
+  const seeded = await readSplay(browser);
+  check(seeded.stepMax > 0, "the right-chain Splay dataset records its construction", String(seeded.stepMax));
+
+  await browser.setValue('input[aria-label="Lab step"]', seeded.stepMax);
+  await sleep(400);
+  const loaded = await readSplay(browser);
+  check(
+    sortedNumbers(loaded.values).join(",") === "10,20,30,40,50",
+    "the seeded Splay chain loads every key in order",
+    loaded.values.join(","),
+  );
+  check(
+    (loaded.spoken ?? "").includes("in order: 10, 20, 30, 40, 50") &&
+      (loaded.spoken ?? "").includes("Root 50"),
+    "the spoken summary names the in-order keys and the root",
+    String(loaded.spoken).slice(0, 90),
+  );
+  check(
+    loaded.badges === 0,
+    "a splay tree stores no heights, so it draws no balance badges",
+    String(loaded.badges),
+  );
+
+  // A deep hit: every rotation in this access is a zig-zig on the left chain.
+  await browser.setValue('input[aria-label="Find Value"]', 10);
+  await browser.clickText("Find");
+  await sleep(250);
+  const foundRun = await readSplay(browser);
+  check(foundRun.stepMax > 0, "the find records its descent and rotations", String(foundRun.stepMax));
+
+  let zigZigIndex = -1;
+  let zigZigDetail = null;
+  for (let index = 0; index <= foundRun.stepMax; index += 1) {
+    await browser.setValue('input[aria-label="Lab step"]', index);
+    await sleep(45);
+    const frame = await readSplay(browser);
+    if (zigZigIndex < 0 && frame.rows.Case === "zig-zig" && frame.card) {
+      zigZigIndex = index;
+      zigZigDetail = frame.detail;
+    }
+  }
+  check(zigZigIndex >= 0, "the chain access records a zig-zig rotation", String(zigZigIndex));
+
+  await browser.setValue('input[aria-label="Lab step"]', foundRun.stepMax);
+  await sleep(400);
+  const found = await readSplay(browser);
+  check(
+    (found.spoken ?? "").includes("Root 10") && found.values.length === 5,
+    "finding a deep key splays it to the root",
+    String(found.spoken).slice(0, 90),
+  );
+  check(
+    found.rows.Rotations === "4",
+    "the readout counts the four rotations of the access",
+    String(found.rows.Rotations),
+  );
+
+  if (zigZigIndex >= 0) {
+    await browser.setValue('input[aria-label="Lab step"]', zigZigIndex);
+    await sleep(450);
+    const rotation = await readSplay(browser);
+    check(
+      rotation.card && rotation.panes.join(",") === "Before,After",
+      "the splay rotation card shows a before and an after pane",
+      `${rotation.panes.join(",")} | ${String(rotation.card).slice(0, 60)}`,
+    );
+    check(
+      rotation.roles.join("|") === "z · accessed|y · parent|x · grandparent",
+      "the legend names the accessed node, its parent and its grandparent",
+      rotation.roles.join("|"),
+    );
+    check(
+      rotation.rows.Phase === "rotate" &&
+        rotation.rows.Case === "zig-zig" &&
+        rotation.rows.Roles &&
+        rotation.rows.Rotation &&
+        rotation.rows.Depth !== undefined &&
+        rotation.rows["Levels left"] !== undefined &&
+        rotation.rows.Rotations !== undefined,
+      "the readout carries the case, roles, rotation, depth and countdown",
+      Object.entries(rotation.rows).map(([term, value]) => `${term}=${value}`).join("; "),
+    );
+    check(
+      rotation.outlines > 0,
+      "the splay rotation frame outlines where the nodes came from",
+      String(rotation.outlines),
+    );
+    check(
+      rotation.minDistance > 20,
+      "splaying nodes do not overlap",
+      String(Math.round(rotation.minDistance)),
+    );
+
+    await browser.click('[aria-label="Previous lab step"]');
+    await sleep(350);
+    const back = await readSplay(browser);
+    check(
+      back.stepValue === zigZigIndex - 1 && back.detail !== zigZigDetail,
+      "Back leaves the splay rotation frame",
+      `${back.stepValue} | ${String(back.detail).slice(0, 60)}`,
+    );
+    await browser.click('[aria-label="Next lab step"]');
+    await sleep(350);
+    const forward = await readSplay(browser);
+    check(
+      forward.stepValue === zigZigIndex && forward.detail === zigZigDetail,
+      "Next returns to the same splay rotation frame",
+      `${forward.stepValue} | ${String(forward.detail).slice(0, 60)}`,
+    );
+    await browser.screenshot("splay-rotation");
+  }
+
+  // A miss splays the last node visited, not the key that is absent. The tree
+  // is now rooted at 10, so 65's search stops at the largest key, 50.
+  await browser.setValue('input[aria-label="Find Value"]', 65);
+  await browser.clickText("Find");
+  await sleep(250);
+  const missedRun = await readSplay(browser);
+  await browser.setValue('input[aria-label="Lab step"]', missedRun.stepMax);
+  await sleep(400);
+  const missed = await readSplay(browser);
+  check(
+    (missed.spoken ?? "").includes("Root 50") &&
+      missed.values.length === 5 &&
+      /not in the tree/.test(missed.text ?? ""),
+    "a miss splays the last node visited, not the missing key",
+    `${String(missed.spoken).slice(0, 60)} | ${String(missed.text).slice(0, 60)}`,
+  );
+  check(
+    missed.rows.Rotations === "2",
+    "the miss readout counts only the rotations it made",
+    String(missed.rows.Rotations),
+  );
+
+  // Insert lifts the new key to the root; a second insert of it is refused.
+  await browser.setValue('input[aria-label="Insert Value"]', 25);
+  await browser.clickText("Insert");
+  await sleep(250);
+  const insertedRun = await readSplay(browser);
+  await browser.setValue('input[aria-label="Lab step"]', insertedRun.stepMax);
+  await sleep(400);
+  const inserted = await readSplay(browser);
+  check(
+    (inserted.spoken ?? "").includes("Root 25") &&
+      sortedNumbers(inserted.values).join(",") === "10,20,25,30,40,50",
+    "insert splays the new key to the root",
+    String(inserted.spoken).slice(0, 90),
+  );
+  check(
+    inserted.marks.some((name) => name.includes("is-inserted")),
+    "the new key is marked as inserted",
+    inserted.marks.join(" | "),
+  );
+
+  await browser.clickText("Insert");
+  await sleep(250);
+  const duplicateRun = await readSplay(browser);
+  await browser.setValue('input[aria-label="Lab step"]', duplicateRun.stepMax);
+  await sleep(400);
+  const duplicate = await readSplay(browser);
+  check(
+    /already in the tree/.test(duplicate.text ?? "") &&
+      sortedNumbers(duplicate.values).join(",") === "10,20,25,30,40,50" &&
+      duplicate.values.length === 6,
+    "a duplicate is refused and the tree keeps one copy",
+    `${String(duplicate.text).slice(0, 70)} | ${duplicate.values.length} keys`,
+  );
+}
+
 async function releaseRegressions(browser) {
   console.log("\n--- release regressions ---");
   await openRoute(browser, "/visualizer/python");
@@ -2908,6 +3132,7 @@ async function main() {
     await inputSteps(browser);
     await productPages(browser);
     await avlLab(browser);
+    await splayLab(browser);
     await releaseRegressions(browser);
     await consoleIsClean(browser);
   } finally {
