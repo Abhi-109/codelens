@@ -13,6 +13,7 @@ import { useMemo, useState } from 'react';
 import { hashBreakdown, hashFunctionLabel, probeDistance, strategyLabel } from './hashTable.js';
 import { layoutGraph } from './graphLayout.js';
 import { layoutTree } from './tree.js';
+import { compareSpokenSummary, compareVerdictText, predictionVerdict } from './treeCompare.js';
 
 const MARK_CLASSES = [
   'active',
@@ -266,30 +267,75 @@ const byId = (at) => at.id;
 const TREE_NAMES = { avl: 'AVL', splay: 'Splay' };
 
 export function TreeCompare({ comparison, type }) {
+  // The guess is local to the open panel: closing it forgets the answer.
+  const [prediction, setPrediction] = useState(null);
   if (!comparison) return null;
+  const revealed = prediction !== null;
+  const verdict = prediction && prediction !== 'skip' ? predictionVerdict(comparison, prediction) : null;
+  const answered = verdict && !verdict.error;
+  const announcement = revealed
+    ? `${answered && prediction !== 'skip' ? (verdict.correct ? 'Your prediction was correct. ' : 'Your prediction was not correct. ') : ''}${compareSpokenSummary(comparison)}`
+    : '';
   return (
     <section className="ds-compare" aria-labelledby="ds-compare-title">
       <h3 id="ds-compare-title">AVL vs Splay</h3>
       <p className="ds-compare-source">
         Same inserts, in order: {comparison.values.join(', ')}.
       </p>
-      <div className="ds-compare-panes">
-        {COMPARE_KEYS.map((kind) => {
-          const tree = comparison[kind];
-          return (
-            <div
+      <div className="ds-compare-predict" role="group" aria-labelledby="ds-compare-question">
+        <p id="ds-compare-question">Which tree will be shorter?</p>
+        <div className="ds-compare-choices">
+          {COMPARE_KEYS.map((kind) => (
+            <button
               key={kind}
-              className={`ds-compare-pane${kind === type ? ' is-current' : ''}`}
+              type="button"
+              className="ds-btn"
+              aria-pressed={prediction === kind}
+              onClick={() => setPrediction(kind)}
             >
-              <MiniTree root={tree.state.root} keyOf={byId} label={TREE_NAMES[kind]} />
-              <p className="ds-compare-facts">
-                Height {tree.facts.height} · root {tree.facts.root} · {tree.facts.count} keys ·{' '}
-                {tree.facts.rotations} rotations to build
-              </p>
-            </div>
-          );
-        })}
+              {TREE_NAMES[kind]}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="ds-btn"
+            aria-pressed={prediction === 'draw'}
+            onClick={() => setPrediction('draw')}
+          >
+            The same height
+          </button>
+          <button type="button" className="ds-btn" onClick={() => setPrediction('skip')}>
+            Show without predicting
+          </button>
+        </div>
       </div>
+      {answered ? (
+        <p className={`ds-compare-verdict${verdict.correct ? ' is-correct' : ''}`}>
+          {compareVerdictText(comparison, prediction)}
+        </p>
+      ) : null}
+      {revealed ? (
+        <div className="ds-compare-panes">
+          {COMPARE_KEYS.map((kind) => {
+            const tree = comparison[kind];
+            return (
+              <div
+                key={kind}
+                className={`ds-compare-pane${kind === type ? ' is-current' : ''}`}
+              >
+                <MiniTree root={tree.state.root} keyOf={byId} label={TREE_NAMES[kind]} />
+                <p className="ds-compare-facts">
+                  Height {tree.facts.height} · root {tree.facts.root} · {tree.facts.count} keys ·{' '}
+                  {tree.facts.rotations} rotations to build
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+      <p className="ds-sr" aria-live="polite">
+        {announcement}
+      </p>
     </section>
   );
 }

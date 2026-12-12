@@ -2,10 +2,10 @@
 gsd_state_version: "1.0"
 current_phase: "12"
 status: in_progress
-stopped_at: Phase 12 task 8a complete (tree compare panel); 8b-8c remain.
+stopped_at: Phase 12 task 8b complete (compare prediction and spoken summary); 8c remains.
 last_updated: "2026-12-12T00:00:00.000Z"
 last_activity: 2026-12-12
-last_activity_desc: Phase 12 task 8a complete
+last_activity_desc: Phase 12 task 8b complete
 state_head: f86c79e145f030458326c6f27060846bc7da1199
 progress:
   total_phases: 3
@@ -27,11 +27,11 @@ See: .planning/PROJECT.md (updated 2026-10-26)
 ## Current Position
 
 Phase: 12 — IN PROGRESS
-Plan: task 8a of 8
-Status: AVL and Splay compare panel: same inserts, measured facts, stacked at 390 px
-Last activity: 2026-12-12 — Phase 12 task 8a complete
+Plan: task 8b of 8
+Status: compare prediction, verdict and a spoken summary of both trees
+Last activity: 2026-12-12 — Phase 12 task 8b complete
 
-Progress: [█████████▌] 96%
+Progress: [██████████] 98%
 
 ## Accumulated Context
 
@@ -58,6 +58,7 @@ Progress: [█████████▌] 96%
 - Phase 12: an AVL insertion stops after one rotation event (single or double), and a double rotation is two before/after pairs.
 - Phase 12: browser checks read the splay screen-reader summary from `.ds-view .ds-sr`, not the page heading, and they seek within the run that recorded a frame before asserting on it.
 - Phase 12: compare mode builds both trees from a dataset with the real engines and labels every fact as measured; it is not a synchronised second playhead.
+- Phase 12: the compare prediction is scored only against the measured heights, and its spoken summary is one sentence over a persistent live region; the drawings stay aria-hidden.
 
 ### Pending Todos
 
@@ -81,5 +82,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-12-12
-Stopped at: Phase 12 task 8a complete; all gates green (browser 320/320), work committed and pushed. Next: task 8b, prediction and spoken summary.
+Stopped at: Phase 12 task 8b complete; all gates green (browser 320/320), work committed and pushed. Next: task 8c, browser checks, docs and drift check.
 Resume file: None

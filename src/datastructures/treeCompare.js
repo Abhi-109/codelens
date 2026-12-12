@@ -68,6 +68,61 @@ export function comparePair(values) {
   return { values: [...values], avl, splay };
 }
 
+const TREE_NAMES = { avl: 'AVL', splay: 'Splay' };
+const GUESS_NAMES = { avl: 'AVL', splay: 'Splay', draw: 'the same height' };
+
+/** Which tree ended up shorter, from the measured heights only: `avl`, `splay`,
+ *  `draw`, or `null` when the comparison is incomplete. */
+export function compareShorter(comparison) {
+  const avl = comparison?.avl?.facts?.height;
+  const splay = comparison?.splay?.facts?.height;
+  if (!Number.isFinite(avl) || !Number.isFinite(splay)) return null;
+  if (avl === splay) return 'draw';
+  return avl < splay ? 'avl' : 'splay';
+}
+
+/** Score a guess against the measured result. */
+export function predictionVerdict(comparison, guess) {
+  const shorter = compareShorter(comparison);
+  if (!shorter) return { error: 'A comparison needs both trees.' };
+  if (!Object.prototype.hasOwnProperty.call(GUESS_NAMES, guess)) {
+    return { error: `Unknown prediction: ${guess}.` };
+  }
+  return { shorter, correct: shorter === guess };
+}
+
+/** The visible verdict line. It always states the measured result, whether or
+ *  not the guess matched, and never guesses a tree that is not in the panel. */
+export function compareVerdictText(comparison, guess) {
+  const verdict = predictionVerdict(comparison, guess);
+  if (verdict.error) return '';
+  const avl = comparison.avl.facts.height;
+  const splay = comparison.splay.facts.height;
+  const answer =
+    verdict.shorter === 'draw'
+      ? `Both trees are the same height: ${avl}.`
+      : `${TREE_NAMES[verdict.shorter]} is shorter: height ${avl} vs ${splay}.`;
+  return verdict.correct ? `Correct. ${answer}` : `Not quite. You predicted ${GUESS_NAMES[guess]}. ${answer}`;
+}
+
+/** One spoken description of the whole panel: the sequence, both measured
+ *  trees, and which is shorter. */
+export function compareSpokenSummary(comparison) {
+  if (!comparison?.avl || !comparison?.splay) return 'No comparison is available.';
+  const facts = (kind) => {
+    const measured = comparison[kind].facts;
+    return `${TREE_NAMES[kind]}: ${measured.count} keys, height ${measured.height}, root ${measured.root}, ${measured.rotations} rotations to build.`;
+  };
+  const shorter = compareShorter(comparison);
+  const verdict =
+    shorter === null
+      ? ''
+      : shorter === 'draw'
+        ? 'Both trees are the same height.'
+        : `${TREE_NAMES[shorter]} is shorter.`;
+  return `Comparing AVL and Splay for the inserts ${comparison.values.join(', ')}. ${facts('avl')} ${facts('splay')} ${verdict}`.trim();
+}
+
 /** The sequence a page's compare panel uses: its own dataset when the page is
  *  seeded with one, otherwise that page's default. A dataset from the other
  *  lab is not a preset this page can build, so it falls back to the default. */

@@ -5,6 +5,10 @@ import {
   buildCompare,
   compareDataset,
   comparePair,
+  compareShorter,
+  compareSpokenSummary,
+  compareVerdictText,
+  predictionVerdict,
   treeHeight,
 } from './treeCompare.js';
 import { insertFrames as avlInsert } from './avl.js';
@@ -94,6 +98,70 @@ test('compareDataset uses the page preset and falls back to its own default', ()
   assert.equal(compareDataset('splay', 'worked').preset, 'worked');
   assert.equal(compareDataset('splay', 'nope').preset, 'worked');
   assert.match(compareDataset('bst', 'zigzag').error, /Unknown tree type: bst/);
+});
+
+test('the shorter tree is read from the measured heights', () => {
+  const avlWins = comparePair([50, 70, 30, 10, 20, 90, 80]);
+  assert.equal(avlWins.avl.facts.height, 3);
+  assert.equal(avlWins.splay.facts.height, 5);
+  assert.equal(compareShorter(avlWins), 'avl');
+
+  // A final access to the median leaves Splay flatter than AVL here.
+  const splayWins = comparePair([3, 7, 1, 5, 2, 6, 4]);
+  assert.equal(splayWins.avl.facts.height, 4);
+  assert.equal(splayWins.splay.facts.height, 3);
+  assert.equal(compareShorter(splayWins), 'splay');
+
+  const draw = comparePair([5, 1, 4, 2, 3]);
+  assert.equal(draw.avl.facts.height, draw.splay.facts.height);
+  assert.equal(compareShorter(draw), 'draw');
+
+  assert.equal(compareShorter({}), null);
+  assert.equal(compareShorter(null), null);
+});
+
+test('a prediction is scored against the measured result', () => {
+  const pair = comparePair([50, 70, 30, 10, 20, 90, 80]);
+  assert.deepEqual(predictionVerdict(pair, 'avl'), { shorter: 'avl', correct: true });
+  assert.deepEqual(predictionVerdict(pair, 'splay'), { shorter: 'avl', correct: false });
+  assert.deepEqual(predictionVerdict(pair, 'draw'), { shorter: 'avl', correct: false });
+
+  const draw = comparePair([5, 1, 4, 2, 3]);
+  assert.deepEqual(predictionVerdict(draw, 'draw'), { shorter: 'draw', correct: true });
+
+  assert.match(predictionVerdict(pair, 'bst').error, /Unknown prediction: bst/);
+  assert.match(predictionVerdict({}, 'avl').error, /needs both trees/);
+});
+
+test('the verdict text states the result whether or not the guess matched', () => {
+  const pair = comparePair([50, 70, 30, 10, 20, 90, 80]);
+  assert.equal(
+    compareVerdictText(pair, 'avl'),
+    'Correct. AVL is shorter: height 3 vs 5.',
+  );
+  assert.equal(
+    compareVerdictText(pair, 'splay'),
+    'Not quite. You predicted Splay. AVL is shorter: height 3 vs 5.',
+  );
+  const draw = comparePair([5, 1, 4, 2, 3]);
+  assert.equal(compareVerdictText(draw, 'avl'), 'Not quite. You predicted AVL. Both trees are the same height: 3.');
+  assert.equal(compareVerdictText(draw, 'draw'), 'Correct. Both trees are the same height: 3.');
+  assert.equal(compareVerdictText(pair, 'bst'), '');
+});
+
+test('the spoken summary carries both trees and the result, never undefined', () => {
+  const pair = comparePair([50, 70, 30, 10, 20, 90, 80]);
+  const spoken = compareSpokenSummary(pair);
+  assert.match(spoken, /inserts 50, 70, 30, 10, 20, 90, 80/);
+  assert.match(spoken, /AVL: 7 keys, height 3, root 50, 8 rotations to build\./);
+  assert.match(spoken, /Splay: 7 keys, height 5, root 80, 13 rotations to build\./);
+  assert.match(spoken, /AVL is shorter\./);
+  assert.ok(!spoken.includes('undefined'));
+
+  const draw = compareSpokenSummary(comparePair([5, 1, 4, 2, 3]));
+  assert.match(draw, /Both trees are the same height\./);
+  assert.ok(!draw.includes('undefined'));
+  assert.equal(compareSpokenSummary({}), 'No comparison is available.');
 });
 
 test('building twice is deterministic', () => {

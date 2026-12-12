@@ -275,6 +275,20 @@ sequence named in its caption, whatever the user has done to the tree since.
 Synchronised stepping is not offered. The button carries `aria-expanded`, and
 the panel stacks to one column at 390 px.
 
+Opening the panel asks one question before it draws: **which tree will be
+shorter?** The choices are AVL, Splay and "the same height", plus **Show without
+predicting** so the comparison is never gated behind a guess. The guess is
+scored against the measured heights only, and the verdict always states the
+real result ("Not quite. You predicted Splay. AVL is shorter: height 3 vs 6."),
+so a wrong guess still teaches the comparison. Changing the guess updates the
+verdict; closing the panel forgets it.
+
+Both SVGs stay `aria-hidden`. The panel instead carries one visually hidden
+sentence with the same facts — the sequence, each tree's keys, height, root and
+build rotations, and which is shorter — in a persistent `aria-live="polite"`
+region, prefixed with whether the prediction was correct. The answer appears
+there when the panels are revealed, not before.
+
 ## Hash table semantics
 
 Keys are exact, case-sensitive strings (trimmed, at most 24 characters). Values
@@ -499,8 +513,10 @@ in a browser measures noise.
   searching a seeded tree.
 - `treeCompare.test.mjs` — both engines build the same key set from several
   sequences; sorted inserts stay shallow in AVL but become a chain in Splay;
-  every fact equals the built state and the recorded rotation frames; datasets
-  and their fallback; determinism.
+  every fact equals the built state and the recorded rotation frames; the
+  shorter tree and prediction verdicts (including a Splay-wins sequence and a
+  draw); verdict text and the spoken summary never say "undefined"; datasets,
+  their fallback, determinism and refusals.
 - `splaySweep.test.mjs` — 260 seeded sequences (6,240 operations) plus seeded
   runs: order, id and count invariants, accessed key at the root, last-frame
   equality and deterministic replay.
