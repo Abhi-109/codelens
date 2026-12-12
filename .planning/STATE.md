@@ -60,6 +60,7 @@ Progress: [██████████] 100%
 - Phase 12: compare mode builds both trees from a dataset with the real engines and labels every fact as measured; it is not a synchronised second playhead.
 - Phase 12: the compare prediction is scored only against the measured heights, and its spoken summary is one sentence over a persistent live region; the drawings stay aria-hidden.
 - Phase 12: compare mode is covered by permanent browser checks on both pages, including the no-guess-before-drawing rule, the exact live sentence and the 390 px stack.
+- Phase 12: `docs/roadmap.md` records the tree lab as an unnumbered section named by content, because the roadmap already uses "Phase 12" for the workspace redesign and the deferred cuckoo-hashing phase; the lab brief's number is noted in the heading.
 
 ### Pending Todos
 

@@ -808,3 +808,39 @@ is a complete, tested model rather than a diagram.
 Gates: 136 Python tests, 917 JS tests, lint, production build, 230 browser
 checks. `check:explain` and `test:pyodide` were not re-run: no worker, tracer or
 explanation-layer change.
+
+## AVL and Splay tree lab (lab brief: Phase 12)
+
+The Data Structures page gained two self-balancing trees beside the seven
+existing structures, plus a comparison of the two. The lab briefs number this
+phase 12; this roadmap keeps its own numbering, so the section is named by its
+content rather than reusing that label.
+
+- [x] One tree engine (`tree.js`) for BST, AVL and Splay, with node ids that
+      survive rotations and a layout whose BST coordinates are pinned by value
+- [x] AVL insertion with LL, RR, LR and RL rotations, one rotation event per
+      insertion; AVL deletion including the two-children case
+- [x] Splay search (hit and miss), insertion with duplicate refusal, deletion
+      with the split/join step, and the role legend that names every rotation
+- [x] Every step is an engine frame: heights, balance factors, roles, before
+      shapes and rotation counts are read from the recorded state, so Back and
+      seeking draw a past frame rather than reversing an operation
+- [x] Seeded datasets for both trees, selectable in the lab and deep-linkable
+      with `?preset=`
+- [x] Rotations glide by node id, with a ghost outline and a before/after card
+      that both jump under `prefers-reduced-motion` because they are recorded
+      data, not decoration
+- [x] Compare mode: both trees built from the page's own sequence by the real
+      engines, with keys, height, root and build rotations measured from state.
+      A prediction (which tree is shorter?) is scored against those heights and
+      revealed with the trees; a screen-reader sentence over a live region
+      carries the same facts while the drawings stay `aria-hidden`
+- [x] Browser checks for both labs, every operation, the compare toggle,
+      prediction, verdict and spoken summary, themes, reduced motion and the
+      390 px layout
+- [ ] Not offered, and not implied: a synchronised second playhead over the
+      comparison, or compare mode for structures other than AVL and Splay
+
+Gates: 136 Python tests, 1017 JS tests, lint, production build, 341 browser
+checks. `check:explain` and `test:pyodide` were not re-run: no worker, tracer or
+explanation-layer change.
