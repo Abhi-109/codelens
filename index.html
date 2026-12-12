@@ -8,6 +8,9 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Kept in step with the theme by the boot script below and by
+         src/theme.js; each value is that theme's --bg from tokens.css. -->
+    <meta name="theme-color" content="#fff7f8" />
     <meta name="description" content="CodeLens is a code visualization and programming education platform. See your code think: watch a program run one step at a time — the line about to run, every variable, the call stack and the output, explained in plain English. Python is the first supported language." />
     <title>CodeLens — See your code think.</title>
     <script>
@@ -24,6 +27,10 @@
                 ? 'dark'
                 : 'light';
           document.documentElement.setAttribute('data-theme', theme);
+          // Browser chrome colour: each theme's --bg (tokens.css), in step
+          // before first paint like the attribute above.
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#121212' : '#fff7f8');
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'light');
         }

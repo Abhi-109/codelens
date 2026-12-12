@@ -864,7 +864,7 @@
   z-index: 60;
   display: flex;
   justify-content: flex-end;
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--scrim);
 }
 
 .drawer {
@@ -874,7 +874,7 @@
   height: 100%;
   background: var(--bg);
   border-left: 1px solid var(--border);
-  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-drawer);
 }
 
 .drawer-head {

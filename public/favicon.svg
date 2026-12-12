@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="CodeLens">
-  <rect width="64" height="64" rx="14" fill="#101010"/>
+  <rect width="64" height="64" rx="14" fill="#121212"/>
   <g transform="translate(8.0 8.0) scale(1.0)">
-    <path d="M37.5 31.2V32.5A5.5 5.5 0 0 1 32 38H16A5.5 5.5 0 0 1 10.5 32.5V15.5A5.5 5.5 0 0 1 16 10H32A5.5 5.5 0 0 1 37.5 15.5V16.8" fill="none" stroke="#C7FF5E" stroke-width="6.4" stroke-linecap="round"/>
-    <circle cx="24" cy="24" r="3.9" fill="#C7FF5E"/>
+    <path d="M37.5 31.2V32.5A5.5 5.5 0 0 1 32 38H16A5.5 5.5 0 0 1 10.5 32.5V15.5A5.5 5.5 0 0 1 16 10H32A5.5 5.5 0 0 1 37.5 15.5V16.8" fill="none" stroke="#9d9dff" stroke-width="6.4" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="3.9" fill="#9d9dff"/>
   </g>
 </svg>

@@ -7,7 +7,7 @@
  * the tilt script in Home.jsx does the same. */
 
 /* The landing gets a little more room than the reading pages, plus the two
-   blooms from the palette: blush and lagoon over sea glass. */
+   blooms from the palette: pink and mint over blush paper. */
 .shell:has(.page-home) {
   background:
     radial-gradient(52% 40% at 88% -4%, var(--hero-wash-a), transparent 70%),

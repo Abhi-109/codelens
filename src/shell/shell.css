@@ -41,8 +41,8 @@
   transform: translateY(1px);
 }
 
-/* Primary buttons follow one token pair per theme: deep teal ink on sea glass,
-   shallow water with abyss ink on dark. */
+/* Primary buttons follow one token pair per theme: periwinkle with white
+   labels on blush paper, periwinkle with charcoal ink on dark. */
 .btn-primary {
   background: linear-gradient(135deg, var(--btn-primary-bg), var(--btn-primary-hover-bg));
   border-color: var(--btn-primary-bg);

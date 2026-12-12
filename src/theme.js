@@ -51,6 +51,13 @@ export function storeTheme(theme) {
 /** Paint the document in this theme, and tell anyone listening. */
 export function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
+  // Browser chrome follows the page: read --bg back out of the cascade so
+  // this file never carries a raw colour of its own.
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    if (bg) meta.setAttribute('content', bg);
+  }
   if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
     window.dispatchEvent(new CustomEvent('codelens:theme', { detail: theme }));
   }
