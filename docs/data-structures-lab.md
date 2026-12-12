@@ -289,6 +289,14 @@ build rotations, and which is shorter — in a persistent `aria-live="polite"`
 region, prefixed with whether the prediction was correct. The answer appears
 there when the panels are revealed, not before.
 
+`npm run check:browser` drives the panel on both pages: the toggle and its
+`aria-expanded`, the caption naming each page's own dataset, that no pane,
+verdict or spoken summary appears before a guess, a wrong guess with its
+pressed button and the exact live sentence, a correct guess, "Show without
+predicting", a theme switch while the panel is open, reopening after a close
+asking again, the AVL page's zig-zag preset scoring its own built trees, and
+the stacked 390 px layout.
+
 ## Hash table semantics
 
 Keys are exact, case-sensitive strings (trimmed, at most 24 characters). Values

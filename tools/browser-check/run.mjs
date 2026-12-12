@@ -3100,6 +3100,227 @@ async function splayLab(browser) {
   await sleep(400);
 }
 
+const readCompare = (browser) =>
+  browser.evaluate(`(() => {
+    const text = (selector) => document.querySelector(selector)?.textContent ?? null;
+    const toggle = [...document.querySelectorAll('.ds-compare-block > button')][0];
+    const section = document.querySelector('.ds-compare');
+    const verdict = section?.querySelector('.ds-compare-verdict') ?? null;
+    return {
+      expanded: toggle?.getAttribute('aria-expanded') ?? null,
+      toggleLabel: toggle?.textContent ?? null,
+      present: Boolean(section),
+      caption: text('.ds-compare-source'),
+      question: text('#ds-compare-question'),
+      choices: [...document.querySelectorAll('.ds-compare-choices .ds-btn')].map((button) => ({
+        label: button.textContent,
+        pressed: button.getAttribute('aria-pressed'),
+      })),
+      panes: [...document.querySelectorAll('.ds-compare-pane')].map((pane) => {
+        const box = pane.getBoundingClientRect();
+        return {
+          current: pane.classList.contains('is-current'),
+          facts: pane.querySelector('.ds-compare-facts')?.textContent ?? null,
+          top: Math.round(box.top),
+          bottom: Math.round(box.bottom),
+          width: Math.round(box.width),
+        };
+      }),
+      verdict: verdict?.textContent ?? null,
+      correct: verdict?.classList.contains('is-correct') ?? false,
+      live: text('.ds-compare .ds-sr'),
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      theme: document.documentElement.getAttribute('data-theme'),
+    };
+  })()`);
+
+async function treeCompareLab(browser) {
+  console.log("\n--- Compare: prediction, verdict, spoken summary, reset and phone ---");
+
+  await openRoute(browser, "/visualizer/data-structures/splay?preset=worked");
+  await browser.waitFor('document.querySelector(".ds-tree")', 15000, "the Splay lab for the compare panel");
+  const closed = await readCompare(browser);
+  check(
+    closed.expanded === "false" && closed.toggleLabel === "Compare with AVL" && !closed.present,
+    "the compare panel starts closed and names the other tree",
+    `${closed.toggleLabel} | ${closed.expanded} | present ${closed.present}`,
+  );
+
+  await browser.clickText("Compare with AVL");
+  await sleep(300);
+  const asked = await readCompare(browser);
+  check(
+    asked.expanded === "true" && asked.toggleLabel === "Hide comparison" && asked.present,
+    "the compare toggle opens the panel and flips its state",
+    `${asked.toggleLabel} | ${asked.expanded}`,
+  );
+  check(
+    asked.caption === "Same inserts, in order: 50, 30, 70, 20, 40, 60, 80.",
+    "the panel captions the page's own dataset in order",
+    String(asked.caption),
+  );
+  check(
+    asked.question === "Which tree will be shorter?" &&
+      asked.choices.map((choice) => choice.label).join(",") ===
+        "AVL,Splay,The same height,Show without predicting",
+    "the panel asks for a guess before drawing either tree",
+    `${asked.question} | ${asked.choices.map((choice) => choice.label).join(",")}`,
+  );
+  check(
+    asked.panes.length === 0 && !asked.verdict && asked.live === "",
+    "no drawing, verdict or spoken summary is given away before the guess",
+    `${asked.panes.length} panes | ${asked.verdict} | ${String(asked.live).slice(0, 40)}`,
+  );
+
+  await browser.clickText("Splay");
+  await sleep(350);
+  const wrong = await readCompare(browser);
+  check(
+    wrong.panes.length === 2 && wrong.panes[1].current && /^Not quite\. You predicted Splay\./.test(wrong.verdict ?? ""),
+    "a wrong guess reveals both trees, marks the page's own tree and says it was wrong",
+    `${wrong.panes.length} panes | ${wrong.verdict}`,
+  );
+  check(
+    /AVL is shorter: height 3 vs 6/.test(wrong.verdict ?? ""),
+    "the verdict quotes the measured heights, not a stored guess",
+    String(wrong.verdict),
+  );
+  check(
+    wrong.choices.find((choice) => choice.label === "Splay")?.pressed === "true" &&
+      wrong.choices.filter((choice) => choice.pressed === "true").length === 1,
+    "the chosen guess is the only pressed button",
+    wrong.choices.map((choice) => `${choice.label}:${choice.pressed}`).join(","),
+  );
+  check(
+    /^Your prediction was not correct\. Comparing AVL and Splay for the inserts 50, 30, 70, 20, 40, 60, 80\./.test(
+      wrong.live ?? "",
+    ) &&
+      /AVL: 7 keys, height 3, root 50, 0 rotations to build\./.test(wrong.live ?? "") &&
+      /Splay: 7 keys, height 6, root 80, 15 rotations to build\. AVL is shorter\./.test(wrong.live ?? ""),
+    "the live summary speaks the sequence, both measured trees and the result",
+    String(wrong.live),
+  );
+  check(
+    /^Height 3 · root 50 · 7 keys · 0 rotations to build/.test(wrong.panes[0].facts ?? "") &&
+      /^Height 6 · root 80 · 7 keys · 15 rotations to build/.test(wrong.panes[1].facts ?? ""),
+    "each pane prints the same facts the summary speaks",
+    `${wrong.panes[0].facts} | ${wrong.panes[1].facts}`,
+  );
+  await browser.screenshot("compare-wrong-guess");
+
+  await browser.clickText("AVL");
+  await sleep(300);
+  const right = await readCompare(browser);
+  check(
+    /^Correct\. AVL is shorter: height 3 vs 6\.$/.test(right.verdict ?? "") && right.correct,
+    "a right guess is confirmed and marked as correct",
+    `${right.verdict} | correct ${right.correct}`,
+  );
+  check(
+    /^Your prediction was correct\./.test(right.live ?? ""),
+    "the live summary says the prediction was right",
+    String(right.live),
+  );
+
+  await browser.clickText("Show without predicting");
+  await sleep(300);
+  const skipped = await readCompare(browser);
+  check(
+    skipped.panes.length === 2 && !skipped.verdict && /AVL is shorter\./.test(skipped.live ?? ""),
+    "the trees can be shown without a guess while still being spoken",
+    `${skipped.panes.length} panes | ${skipped.verdict} | ${String(skipped.live).slice(0, 60)}`,
+  );
+
+  // The panel follows the theme while it is open, then the theme is restored.
+  await browser.evaluate(`(() => {
+    const toggle = [...document.querySelectorAll('button')].find((button) =>
+      (button.getAttribute('aria-label') ?? '').startsWith('Switch to'),
+    );
+    toggle?.click();
+  })()`);
+  await sleep(350);
+  const themed = await readCompare(browser);
+  check(
+    themed.theme !== skipped.theme && themed.panes.length === 2 && !themed.overflow,
+    "the compare panel survives a theme switch",
+    `${skipped.theme} -> ${themed.theme}, ${themed.panes.length} panes, overflow ${themed.overflow}`,
+  );
+  await browser.evaluate(`(() => {
+    const toggle = [...document.querySelectorAll('button')].find((button) =>
+      (button.getAttribute('aria-label') ?? '').startsWith('Switch to'),
+    );
+    toggle?.click();
+  })()`);
+  await sleep(300);
+
+  // Closing the panel forgets the guess: reopening asks again with no drawing.
+  await browser.clickText("Hide comparison");
+  await sleep(300);
+  const hidden = await readCompare(browser);
+  check(
+    !hidden.present && hidden.expanded === "false" && hidden.toggleLabel === "Compare with AVL",
+    "hiding the comparison unmounts the panel and resets the toggle",
+    `${hidden.expanded} | ${hidden.toggleLabel} | present ${hidden.present}`,
+  );
+  await browser.clickText("Compare with AVL");
+  await sleep(300);
+  const reopened = await readCompare(browser);
+  check(
+    reopened.panes.length === 0 && reopened.question === "Which tree will be shorter?",
+    "reopening asks for a guess again",
+    `${reopened.panes.length} panes | ${reopened.question}`,
+  );
+
+  // The AVL page compares against its own zig-zag preset and marks AVL current.
+  await openRoute(browser, "/visualizer/data-structures/avl?preset=zigzag");
+  await browser.waitFor('document.querySelector(".ds-tree")', 15000, "the AVL lab for the compare panel");
+  await browser.clickText("Compare with Splay");
+  await sleep(300);
+  const avlPage = await readCompare(browser);
+  check(
+    avlPage.caption === "Same inserts, in order: 50, 70, 30, 10, 20, 90, 80.",
+    "the AVL page compares its own zig-zag dataset",
+    String(avlPage.caption),
+  );
+  await browser.clickText("Splay");
+  await sleep(350);
+  const avlGuess = await readCompare(browser);
+  check(
+    avlGuess.panes.length === 2 && avlGuess.panes[0].current && /AVL is shorter: height 3 vs 5/.test(avlGuess.verdict ?? ""),
+    "the AVL panel scores a guess against its own built trees",
+    `${avlGuess.panes.length} panes | ${avlGuess.verdict}`,
+  );
+
+  // 390 px: the choices wrap, the panes stack, nothing overflows.
+  await browser.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await openRoute(browser, "/visualizer/data-structures/splay?preset=worked");
+  await browser.waitFor('document.querySelector(".ds-tree")', 15000, "the phone-width compare panel");
+  await browser.clickText("Compare with AVL");
+  await sleep(300);
+  await browser.clickText("AVL");
+  await sleep(350);
+  const phone = await readCompare(browser);
+  check(!phone.overflow, "the compare panel fits a 390 px screen", `overflow ${phone.overflow}`);
+  check(
+    phone.panes.length === 2 && phone.panes[1].top >= phone.panes[0].bottom,
+    "the two trees stack on a phone",
+    phone.panes.map((pane) => `${pane.top}-${pane.bottom}`).join(" | "),
+  );
+  check(
+    phone.panes.every((pane) => pane.width <= 390),
+    "each compare pane fits the phone width",
+    phone.panes.map((pane) => `${pane.width}px`).join(", "),
+  );
+  await browser.screenshot("compare-390");
+  await browser.send("Emulation.clearDeviceMetricsOverride");
+  await sleep(400);
+}
+
 async function releaseRegressions(browser) {
   console.log("\n--- release regressions ---");
   await openRoute(browser, "/visualizer/python");
@@ -3336,6 +3557,7 @@ async function main() {
     await productPages(browser);
     await avlLab(browser);
     await splayLab(browser);
+    await treeCompareLab(browser);
     await releaseRegressions(browser);
     await consoleIsClean(browser);
   } finally {

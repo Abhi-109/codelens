@@ -292,7 +292,8 @@ a graph, and a deep recursion as a vertical call stack whose active frame leads.
 drives the data-structure lab (all
 seven structures: every operation, Back/Next/seek/reset, invalid input, the four hash
 strategies, tombstones, a resize and the hash-table exercises), opens a lesson's program
-in the visualizer and a hash lesson's seeded table, and checks both themes, reduced
+in the visualizer and a hash lesson's seeded table, drives the tree compare panel's
+guess, verdict and spoken summary on both tree pages, and checks both themes, reduced
 motion at 390px, keyboard focus and arrow-key seeking. The planner checks open a scalar run on Motion, a recognized sort on Adaptive and
 observed recursion on the call tree, verify the one-line reason, and prove that a manual
 canvas pick is never overwritten by a later plan. The AI scenarios run the real
