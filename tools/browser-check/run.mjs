@@ -1544,7 +1544,7 @@ async function productPages(browser) {
 
   await openRoute(browser, "/visualizer/data-structures");
   await browser.waitFor(
-    'document.querySelectorAll(".ds-item").length === 7',
+    'document.querySelectorAll(".ds-item").length === 8',
     15000,
     "the structure list",
   );
@@ -1552,8 +1552,12 @@ async function productPages(browser) {
     '[...document.querySelectorAll(".ds-item-name")].map((el) => el.textContent)',
   );
   check(
-    cards.length === 7 && cards.includes("Binary search tree") && cards.includes("Graph") && cards.includes("Hash table"),
-    "all seven structures are offered",
+    cards.length === 8 &&
+      cards.includes("Binary search tree") &&
+      cards.includes("AVL tree") &&
+      cards.includes("Graph") &&
+      cards.includes("Hash table"),
+    "all eight structures are offered",
     cards.join(", "),
   );
   await browser.screenshot("ds-index");
@@ -2413,6 +2417,261 @@ const RUNAWAY =
   "import sys\nsys.setrecursionlimit(120)\n\ndef down(n):\n    return down(n + 1)\nprint(down(0))\n";
 const CAUGHT = "values = [1, 2]\ntry:\n    print(values[5])\nexcept IndexError:\n    print('caught')\nprint('after')\n";
 
+/* --- AVL: glide, ghost, rotation card, Back/Next, narrow ------------------ */
+
+const readAvl = (browser) =>
+  browser.evaluate(`(() => {
+    const text = (selector) => document.querySelector(selector)?.textContent ?? null;
+    const val = (selector) => [...document.querySelectorAll(selector)].map((el) => el.textContent);
+    const circles = [...document.querySelectorAll('.ds-tree > .ds-tree-node > circle')].map((c) => {
+      const r = c.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    let minDistance = Infinity;
+    for (let i = 0; i < circles.length; i += 1) {
+      for (let j = i + 1; j < circles.length; j += 1) {
+        const d = Math.hypot(circles[i].x - circles[j].x, circles[i].y - circles[j].y);
+        if (d < minDistance) minDistance = d;
+      }
+    }
+    const slider = document.querySelector('input[aria-label="Lab step"]');
+    const node = document.querySelector('.ds-tree-node');
+    const card = document.querySelector('.ds-rotation-card');
+    return {
+      values: val('.ds-tree > .ds-tree-node > text:first-of-type'),
+      heights: val('.ds-tree .ds-node-height'),
+      balances: val('.ds-tree .ds-node-balance'),
+      unbalanced: val('.ds-tree .ds-node-balance.is-unbalanced'),
+      detail: text('.ds-detail'),
+      card: card?.textContent ?? null,
+      panes: val('.ds-rotation-panes figcaption'),
+      cardWidth: card ? card.getBoundingClientRect().width : 0,
+      ghost: Boolean(document.querySelector('.ds-ghost')),
+      ghostOutline: document.querySelectorAll('.ds-ghost-node').length,
+      stepValue: slider ? Number(slider.value) : 0,
+      stepMax: slider ? Number(slider.max) : 0,
+      minDistance,
+      transition: node ? getComputedStyle(node).transitionDuration : null,
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      theme: document.documentElement.getAttribute('data-theme'),
+    };
+  })()`);
+
+async function avlLab(browser) {
+  console.log("\n--- AVL glide, ghost, rotation card, Back/Next and narrow screen ---");
+
+  await openRoute(browser, "/visualizer/data-structures/avl?preset=zigzag");
+  await browser.waitFor('document.querySelector(".ds-tree")', 15000, "the AVL lab");
+  const seeded = await readAvl(browser);
+  check(seeded.stepMax > 0, "the zig-zag preset records its construction", String(seeded.stepMax));
+
+  await browser.setValue('input[aria-label="Lab step"]', seeded.stepMax);
+  await sleep(450);
+  const finish = await readAvl(browser);
+  check(
+    finish.values.join(",") === "10,20,30,50,70,80,90" && finish.heights.length === 7,
+    "the seeded AVL tree shows every key with its height badge",
+    `${finish.values.join(",")} | ${finish.heights.join(",")}`,
+  );
+  check(
+    finish.balances.length === 7 && finish.balances.every((entry) => entry.startsWith("bf") || entry.includes("bf")),
+    "every AVL node prints its balance factor",
+    finish.balances.join(","),
+  );
+
+  // Find the LR double rotation in the construction story, and an explicit
+  // unbalanced badge so the warning is text, not colour alone.
+  let doubleIndex = -1;
+  let doubleDetail = null;
+  let warned = null;
+  for (let index = 0; index <= seeded.stepMax; index += 1) {
+    await browser.setValue('input[aria-label="Lab step"]', index);
+    await sleep(45);
+    const frame = await readAvl(browser);
+    if (!warned && frame.unbalanced.length) warned = frame;
+    if (doubleIndex < 0 && frame.card && /(Case\s*LR|Case\s*RL)/.test(frame.detail ?? "")) {
+      doubleIndex = index;
+      doubleDetail = frame.detail;
+    }
+  }
+  check(doubleIndex >= 0, "the zig-zag story contains a double rotation", String(doubleIndex));
+  check(
+    warned && warned.unbalanced.every((entry) => entry.includes("⚠")),
+    "an unbalanced node is marked with text as well as colour",
+    warned ? warned.unbalanced.join(",") : "no unbalanced frame",
+  );
+
+  if (doubleIndex >= 0) {
+    await browser.setValue('input[aria-label="Lab step"]', doubleIndex);
+    await sleep(450);
+    const rotation = await readAvl(browser);
+    check(
+      rotation.card && rotation.panes.join(",") === "Before,After",
+      "the rotation card shows a before and an after pane",
+      `${rotation.panes.join(",")} | ${rotation.card}`,
+    );
+    check(
+      rotation.ghostOutline > 0,
+      "the rotation frame outlines where the nodes came from",
+      String(rotation.ghostOutline),
+    );
+    check(
+      rotation.minDistance > 20,
+      "rotating nodes do not overlap",
+      String(Math.round(rotation.minDistance)),
+    );
+
+    await browser.click('[aria-label="Previous lab step"]');
+    await sleep(350);
+    const back = await readAvl(browser);
+    check(
+      back.stepValue === doubleIndex - 1 && back.detail !== doubleDetail,
+      "Back leaves the double-rotation frame",
+      `${back.stepValue} | ${String(back.detail).slice(0, 60)}`,
+    );
+    await browser.click('[aria-label="Next lab step"]');
+    await sleep(350);
+    const forward = await readAvl(browser);
+    check(
+      forward.stepValue === doubleIndex && forward.detail === doubleDetail,
+      "Next returns to the same double-rotation frame",
+      `${forward.stepValue} | ${String(forward.detail).slice(0, 60)}`,
+    );
+    await browser.screenshot("avl-rotation");
+  }
+
+  // A two-children delete: copy the successor, ghost the old key, then Back and
+  // Next must both land on the recorded frame again.
+  // The lab keeps its component when only the query changes, so go through the
+  // index to force a fresh seeded run for the second preset.
+  await openRoute(browser, "/visualizer/data-structures");
+  await browser.waitFor(
+    'document.querySelectorAll(".ds-item").length === 8',
+    10000,
+    "the structure list before the delete check",
+  );
+  await openRoute(browser, "/visualizer/data-structures/avl?preset=balanced");
+  await browser.waitFor('document.querySelector(".ds-tree")', 15000, "the balanced AVL preset");
+  const balanced = await readAvl(browser);
+  await browser.setValue('input[aria-label="Lab step"]', balanced.stepMax);
+  await sleep(400);
+  await browser.setValue('input[aria-label="Delete Value"]', 25);
+  await browser.clickText("Delete");
+  await sleep(200);
+
+  const deleted = await readAvl(browser);
+  let ghostIndex = -1;
+  for (let index = 0; index <= deleted.stepMax; index += 1) {
+    await browser.setValue('input[aria-label="Lab step"]', index);
+    await sleep(45);
+    const frame = await readAvl(browser);
+    if (frame.ghost) {
+      ghostIndex = index;
+      break;
+    }
+  }
+  check(ghostIndex >= 0, "the successor copy ghosts the replaced key", String(ghostIndex));
+  if (ghostIndex >= 0) {
+    await browser.setValue('input[aria-label="Lab step"]', ghostIndex);
+    await sleep(450);
+    const removal = await readAvl(browser);
+    check(
+      removal.values.length === 14 && !removal.values.includes("25"),
+      "the two-children delete removes one key",
+      `${removal.values.length} keys`,
+    );
+    check(
+      /Delete case/.test(removal.detail ?? "") && /successor/.test(removal.detail ?? ""),
+      "the readout names the successor delete case",
+      String(removal.detail).slice(0, 90),
+    );
+    check(removal.minDistance > 20, "the deleted tree keeps its nodes apart", String(Math.round(removal.minDistance)));
+
+    await browser.click('[aria-label="Previous lab step"]');
+    await sleep(350);
+    const beforeGhost = await readAvl(browser);
+    check(!beforeGhost.ghost, "Back leaves the ghost frame", `ghost ${beforeGhost.ghost}`);
+    await browser.click('[aria-label="Next lab step"]');
+    await sleep(350);
+    const afterGhost = await readAvl(browser);
+    check(
+      afterGhost.ghost && afterGhost.detail === removal.detail,
+      "Next restores the ghost frame exactly",
+      `ghost ${afterGhost.ghost}`,
+    );
+    await browser.screenshot("avl-delete");
+  }
+
+  // Light theme on the AVL page.
+  const toggle = () =>
+    browser.evaluate(`(() => {
+      const el = [...document.querySelectorAll("button")].find((button) =>
+        (button.getAttribute("aria-label") ?? "").startsWith("Switch to"),
+      );
+      if (!el) return false;
+      el.click();
+      return true;
+    })()`);
+  const dark = await readAvl(browser);
+  check(await toggle(), "the AVL lab has the theme switch");
+  await sleep(350);
+  const light = await readAvl(browser);
+  check(
+    light.theme !== dark.theme && light.values.length === dark.values.length,
+    "the AVL tree survives the light theme",
+    `${dark.theme} -> ${light.theme}`,
+  );
+  check(!light.overflow, "the AVL lab does not overflow in light theme");
+  await toggle();
+  await sleep(300);
+
+  // Reduced motion on the ghost frame: the glide is gone, the ghost stays.
+  await browser.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+  });
+  if (ghostIndex >= 0) {
+    await browser.setValue('input[aria-label="Lab step"]', ghostIndex);
+  }
+  await sleep(350);
+  const still = await readAvl(browser);
+  check(
+    (still.transition === "0s" || parseFloat(still.transition) < 0.001) && still.ghost,
+    "reduced motion jumps but keeps the ghost highlight",
+    `transition ${still.transition}, ghost ${still.ghost}`,
+  );
+  await browser.screenshot("avl-reduced");
+  await browser.send("Emulation.setEmulatedMedia", { features: [] });
+
+  // 390 px: reload the zig-zag preset so the rotation card is on screen.
+  await openRoute(browser, "/visualizer/data-structures");
+  await browser.waitFor(
+    'document.querySelectorAll(".ds-item").length === 8',
+    10000,
+    "the structure list before the phone AVL check",
+  );
+  await browser.send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await openRoute(browser, "/visualizer/data-structures/avl?preset=zigzag");
+  await browser.waitFor('document.querySelector(".ds-tree")', 15000, "the phone-width AVL lab");
+  await browser.setValue('input[aria-label="Lab step"]', doubleIndex);
+  await sleep(450);
+  const phone = await readAvl(browser);
+  check(!phone.overflow, "the AVL lab fits a 390 px screen");
+  check(phone.minDistance > 12, "the phone-width tree keeps its nodes apart", String(Math.round(phone.minDistance)));
+  check(
+    phone.card && phone.cardWidth <= 390,
+    "the rotation card fits the phone width",
+    `${Math.round(phone.cardWidth)}px, overflow ${phone.overflow}`,
+  );
+  await browser.screenshot("avl-390");
+  await browser.send("Emulation.clearDeviceMetricsOverride");
+  await sleep(400);
+}
+
 async function releaseRegressions(browser) {
   console.log("\n--- release regressions ---");
   await openRoute(browser, "/visualizer/python");
@@ -2647,6 +2906,7 @@ async function main() {
     await fallbacks(browser);
     await inputSteps(browser);
     await productPages(browser);
+    await avlLab(browser);
     await releaseRegressions(browser);
     await consoleIsClean(browser);
   } finally {
