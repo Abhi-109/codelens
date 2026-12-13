@@ -1,12 +1,30 @@
 # Animation visualizer: progress
 
 **Current phase:** Visualizer teaching (make it teach) — Task 0 (four programs +
-screenshot clarity audit) done; the Output | Visualize toggle is next.
+screenshot clarity audit) and Task 1 (Output | Visualize toggle) done; narration
+(why-sentences) is next.
 **Current milestone:** Focus is the default visualizer; Studio keeps every existing
 canvas and inspector behind one toggle. See `docs/redesign.md`.
 **Last updated:** 2026-12-13
 
 ## Visualizer teaching phase (started 2026-12-13)
+- **Task 1 — the Output | Visualize toggle.** The Focus stage's pane head now
+  carries a two-position toggle. The choice is presentation only, in a new
+  `src/visualizer/stageMode.js` written like `vizMode.js`: same traced engine,
+  same trace, same step, same playing state on either side, remembered in
+  localStorage and falling back to Visualize when unreadable. **Output** shows the
+  program's stdout verbatim in a monospace block plus the error (type, line,
+  message) — and, before a first run, an idle card that says what it will show and
+  offers Run. **Visualize** is the previous view byte-for-byte, with the transport
+  hidden while Output is showing (the step state is untouched, so flipping back
+  resumes exactly where you were). 28 new checks in `tools/browser-check/run.mjs`
+  pin the default, the idle card, verbatim stdout (`"0\n1\n2\n3\nsum 6\n"`, asserted
+  against the real `tracer.run_trace`), step/status/recorded-steps preservation
+  across a switch, reload persistence, the error block (`ValueError line 2 boom`)
+  and restoring Visualize at the end. Five screenshots were eyeballed in both
+  themes (idle, mid-run, stdout, stdout light, error light); zero console errors.
+  New unit tests: `src/visualizer/stageMode.test.mjs` (5 tests, added to the
+  `test:js` list; 1019 → 1024, README + badge updated).
 - **Task 0 — baseline audit, nothing fixed yet.** Four programs joined
   `src/examples.js` (`run-length`, `flood-fill`, `group-anagrams`, `palindrome`;
   title + one-line description each, data only — no picker UI changed), with a test
@@ -23,10 +41,10 @@ canvas and inspector behind one toggle. See `docs/redesign.md`.
   captures have none), moments 0.85. Full tables, the top-8 ranked problems and the
   responsible files: `docs/visualizer-teaching-audit.md`. Screenshots regenerate
   with the script into the OS temp dir (`codelens-teaching-audit/`).
-- **Working-tree note:** unrelated uncommitted changes (`package.json` `check:pages`
-  script, focus/keyboard checks in `tools/browser-check/run.mjs`, several CSS files,
-  `tools/browser-check/pages.mjs`) predate this task and were left untouched; only
-  the Task 0 files were committed.
+- **Working-tree note:** the unrelated uncommitted changes found during Task 0
+  (`check:pages` script, focus/keyboard checks in `tools/browser-check/run.mjs`,
+  letter-spacing CSS fixes) were verified green and committed on their own as
+  `ca2c0d4`, before Task 1 started.
 
 ## Next-level redesign (started 2026-11-24)
 - **Visual identity and 3D landing (2026-11-25).** The light theme now uses the

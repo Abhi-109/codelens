@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="#tests"><img src="docs/assets/badges/tests.svg" alt="136 Python and 1019 JavaScript tests" height="24"></a>
+  <a href="#tests"><img src="docs/assets/badges/tests.svg" alt="136 Python and 1024 JavaScript tests" height="24"></a>
   <a href="#how-it-works"><img src="docs/assets/badges/trace.svg" alt="Trace format 3, language-neutral" height="24"></a>
   <a href="#quick-start"><img src="docs/assets/badges/python.svg" alt="Python runs in the browser" height="24"></a>
   <a href="#built-with"><img src="docs/assets/badges/stack.svg" alt="React 19 and Vite 8" height="24"></a>
@@ -196,7 +196,7 @@ Four checks must pass on every commit (`AGENTS.md`):
 
 ```bash
 npm run test:tracer   # 136 Python tests
-npm run test:js       # 1019 JS tests
+npm run test:js       # 1024 JS tests
 npm run lint          # oxlint
 npm run build         # production build
 ```

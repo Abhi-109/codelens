@@ -593,6 +593,115 @@ button.focus-code-line.is-error {
   justify-content: center;
 }
 
+/* --- Output | Visualize toggle ------------------------------------------- */
+
+/* The toggle names what the stage shows and sits where the pane kicker was,
+ * so the panel always says what you are looking at. Same segmented-control
+ * language as the workspace's mode switch: a control looks like a control. */
+.focus-seg {
+  display: inline-flex;
+  gap: 1px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--code-bg);
+}
+
+.focus-seg-item {
+  padding: 2px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: 600 11px/1.6 var(--sans);
+  cursor: pointer;
+}
+
+.focus-seg-item:hover {
+  color: var(--text-h);
+}
+
+.focus-seg-item.on {
+  background: var(--surface);
+  color: var(--text-h);
+  box-shadow: var(--shadow-sm);
+}
+
+.focus-seg-item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* The Output side: the program's stdout verbatim, and the error if it had
+ * one. Nothing is derived — this is the text the run produced. */
+.focus-output {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  overflow: auto;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+
+.focus-output.is-idle {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.focus-output-text {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  color: var(--text-h);
+  font: 13px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.focus-output-note {
+  max-width: 46ch;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+  opacity: 0.8;
+}
+
+.focus-output-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+}
+
+.focus-output-error strong {
+  font: 600 13px/1.4 var(--mono);
+  color: var(--danger);
+}
+
+.focus-output-line {
+  font: 500 11px/1.4 var(--mono);
+  color: var(--text);
+  opacity: 0.75;
+}
+
+.focus-output-message {
+  font-size: 13px;
+  color: var(--text-h);
+}
+
 /* --- Welcome ------------------------------------------------------------ */
 
 .focus-welcome {

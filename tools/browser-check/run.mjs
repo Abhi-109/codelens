@@ -1473,6 +1473,174 @@ async function inputSteps(browser) {
   await browser.screenshot("input-step");
 }
 
+// --- D3. the Output | Visualize toggle --------------------------------------
+
+/** What the stage panel shows right now, in one read. */
+const readStagePanel = (browser) =>
+  browser.evaluate(`(() => {
+    const group = document.querySelector(".focus-seg");
+    const buttons = group ? [...group.querySelectorAll("button")] : [];
+    const slider = document.querySelector('input[aria-label="Step"]');
+    const output = document.querySelector(".focus-output");
+    return {
+      present: Boolean(group),
+      labels: buttons.map((button) => button.textContent.trim()),
+      pressed: buttons
+        .filter((button) => button.getAttribute("aria-pressed") === "true")
+        .map((button) => button.textContent.trim()),
+      section: document.querySelector(".focus-stage")?.getAttribute("aria-label") ?? null,
+      meta: document.querySelector(".focus-stage-meta")?.textContent.trim() ?? null,
+      status: document.querySelector(".focus-status")?.textContent.trim() ?? null,
+      stage: Boolean(document.querySelector(".motion-stage")),
+      welcome: Boolean(document.querySelector(".focus-welcome")),
+      output: Boolean(output),
+      idleRun: Boolean(output?.classList.contains("is-idle") && output.querySelector(".focus-run")),
+      note: output?.querySelector(".focus-output-note")?.textContent ?? null,
+      printed: output?.querySelector(".focus-output-text")?.textContent ?? null,
+      error: output?.querySelector(".focus-output-error")?.textContent ?? null,
+      step: slider ? Number(slider.value) : null,
+      stored: (() => {
+        try {
+          return localStorage.getItem("codelens-stage-mode");
+        } catch {
+          return null;
+        }
+      })(),
+    };
+  })()`);
+
+/** Press one side of the toggle. Returns whether that button exists. */
+async function pickStageMode(browser, label) {
+  const clicked = await browser.evaluate(`(() => {
+    const button = [...document.querySelectorAll(".focus-seg button")].find(
+      (entry) => entry.textContent.trim() === ${JSON.stringify(label)},
+    );
+    if (button) button.click();
+    return Boolean(button);
+  })()`);
+  await sleep(250);
+  return clicked;
+}
+
+async function outputModeToggle(browser) {
+  console.log("\n--- Output | Visualize toggle ---");
+
+  // A fresh session opens on Visualize, with nothing written yet.
+  await reloadWorkspace(browser);
+  const fresh = await readStagePanel(browser);
+  check(fresh.present, "the Output | Visualize toggle sits on the stage pane");
+  check(
+    fresh.pressed.length === 1 && fresh.pressed[0] === "Visualize",
+    "a fresh session opens on Visualize",
+    JSON.stringify(fresh.pressed),
+  );
+  check(fresh.welcome && !fresh.stage, "the welcome stage is what Visualize shows before a run");
+  check(
+    fresh.stored === null || fresh.stored === "visualize",
+    "before any choice, the remembered value is the default",
+    String(fresh.stored),
+  );
+
+  // Before a run, Output explains itself instead of showing an empty box.
+  check(await pickStageMode(browser, "Output"), "the Output option is there to press");
+  const idle = await readStagePanel(browser);
+  check(idle.output && !idle.stage && !idle.welcome, "Output replaces the stage body");
+  check(idle.idleRun, "the idle Output panel offers Run");
+  check(
+    Boolean(idle.note?.includes("Press Run")),
+    "the idle Output panel says what it will show",
+    String(idle.note),
+  );
+  check(idle.section === "Output", "the panel names itself Output", String(idle.section));
+
+  // Run a printing program and compare both sides of the toggle.
+  await pickStageMode(browser, "Visualize");
+  await openProgram(
+    browser,
+    'total = 0\nfor n in range(4):\n    total += n\n    print(n)\nprint("sum", total)\n',
+  );
+  const before = await readStagePanel(browser);
+  check(before.stage, "the animation is drawn in Visualize mode");
+  check(before.step !== null, "the step slider is there in Visualize mode", String(before.step));
+
+  check(await pickStageMode(browser, "Output"), "the Output option switches the panel");
+  const printed = await readStagePanel(browser);
+  check(
+    printed.pressed.length === 1 && printed.pressed[0] === "Output",
+    "Output is the pressed side of the toggle",
+    JSON.stringify(printed.pressed),
+  );
+  check(!printed.stage && printed.output, "the animation is replaced by the Output panel");
+  check(printed.step === null, "the transport is hidden while Output is showing", String(printed.step));
+  check(
+    printed.printed === "0\n1\n2\n3\nsum 6\n",
+    "the printed text is the program's stdout, verbatim",
+    JSON.stringify(printed.printed),
+  );
+  check(printed.section === "Output", "the panel names itself Output", String(printed.section));
+  check(
+    printed.meta === before.meta,
+    "the recorded-steps count is untouched by the switch",
+    `${before.meta} -> ${printed.meta}`,
+  );
+  check(
+    printed.status === before.status,
+    "the run status is untouched by the switch",
+    `${before.status} -> ${printed.status}`,
+  );
+  check(printed.stored === "output", "the choice is remembered", String(printed.stored));
+
+  // Back again: same run, same step, nothing re-run.
+  await pickStageMode(browser, "Visualize");
+  const back = await readStagePanel(browser);
+  check(back.stage && !back.output, "Visualize draws the animation again");
+  check(
+    back.step === before.step,
+    "coming back lands on the same step",
+    `${before.step} -> ${back.step}`,
+  );
+
+  // The saved choice survives a real reload (read again on mount).
+  await pickStageMode(browser, "Output");
+  await reloadWorkspace(browser);
+  const stored = await readStagePanel(browser);
+  check(
+    stored.pressed.length === 1 && stored.pressed[0] === "Output",
+    "the saved choice survives a reload",
+    JSON.stringify(stored.pressed),
+  );
+  check(stored.stored === "output", "the reload wrote nothing new", String(stored.stored));
+  await pickStageMode(browser, "Visualize");
+
+  // What went wrong, and what was printed before it.
+  await openProgram(browser, 'print("start")\nraise ValueError("boom")\n');
+  const failed = await readStagePanel(browser);
+  check(failed.stage, "a failed run still draws its steps in Visualize mode");
+  await pickStageMode(browser, "Output");
+  const crashed = await readStagePanel(browser);
+  check(
+    crashed.printed === "start\n",
+    "stdout printed before the error is kept",
+    JSON.stringify(crashed.printed),
+  );
+  check(
+    Boolean(crashed.error?.includes("ValueError")) &&
+      Boolean(crashed.error?.includes("line 2")) &&
+      Boolean(crashed.error?.includes("boom")),
+    "the Output panel names the error, its line and its message",
+    String(crashed.error),
+  );
+
+  // Leave the workspace the way every later section expects to find it.
+  await pickStageMode(browser, "Visualize");
+  const restored = await readStagePanel(browser);
+  check(
+    restored.pressed.length === 1 && restored.pressed[0] === "Visualize" && restored.stored === "visualize",
+    "the section leaves Visualize selected and saved",
+    `${JSON.stringify(restored.pressed)} | ${restored.stored}`,
+  );
+}
+
 // --- E. data-structure lab, lessons, narrow screen and keyboard -------------
 
 /** Navigate the single-page app the way the router does. */
@@ -3708,6 +3876,7 @@ async function main() {
     await dataShapes(browser);
     await fallbacks(browser);
     await inputSteps(browser);
+    await outputModeToggle(browser);
     await productPages(browser);
     await avlLab(browser);
     await splayLab(browser);

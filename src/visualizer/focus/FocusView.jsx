@@ -3,6 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import { EXAMPLES, exampleById } from "../../examples.js";
 import MotionStage from "../motion/MotionStage.jsx";
 import { SPEED_OPTIONS } from "../playback.js";
+import {
+  STAGE_MODE_BLURBS,
+  STAGE_MODE_LABELS,
+  STAGE_MODES,
+  loadStageMode,
+  saveStageMode,
+} from "../stageMode.js";
 import CodeEditor from "./CodeEditor.jsx";
 import {
   DEFAULT_FOCUS_LEFT,
@@ -91,6 +98,53 @@ function EmptyResult({ runState, result }) {
         {result?.error?.line ? `Line ${result.error.line}. ` : ""}
         Nothing is drawn because nothing ran.
       </p>
+    </div>
+  );
+}
+
+/**
+ * The Output side of the toggle: the program's own stdout, verbatim, plus
+ * what went wrong if it did. Nothing here is derived or rewritten — the
+ * printed text is exactly the text the run produced.
+ */
+function OutputPanel({ runState, result, running, engine, onRun }) {
+  if (!result) {
+    return (
+      <div className="focus-output is-idle">
+        <p className="focus-output-note">
+          {running
+            ? "Running the program…"
+            : "Press Run to see exactly what this program prints."}
+        </p>
+        <button
+          type="button"
+          className="focus-run focus-run-lg"
+          onClick={onRun}
+          disabled={running || engine === "failed"}
+        >
+          {engine === "loading" ? "Loading Python…" : running ? "Starting…" : "Run this program"}
+        </button>
+      </div>
+    );
+  }
+
+  const printed = typeof result.output === "string" ? result.output : "";
+  const error = result.error ?? result.exception ?? null;
+
+  return (
+    <div className="focus-output" title={runState.title ?? runState.label}>
+      {error ? (
+        <p className="focus-output-error">
+          <strong>{error.type}</strong>
+          {error.line ? <span className="focus-output-line">line {error.line}</span> : null}
+          <span className="focus-output-message">{error.message}</span>
+        </p>
+      ) : null}
+      {printed ? (
+        <pre className="focus-output-text">{printed}</pre>
+      ) : (
+        <p className="focus-output-note">This program printed nothing.</p>
+      )}
     </div>
   );
 }
@@ -215,6 +269,10 @@ function Transport({
  * It reads the same session and the same `motionPlan` the Studio workspace
  * reads. There is no second cursor here; pressing Next in Focus moves the
  * Studio pages by exactly one step too.
+ *
+ * The stage has an Output | Visualize toggle. It picks what the panel shows —
+ * the animation, or the program's printed text — and never touches the run:
+ * same trace, same step, same playing state either way.
  */
 export default function FocusView({
   source,
@@ -246,12 +304,17 @@ export default function FocusView({
   onStudio,
 }) {
   const [left, setLeft] = useState(loadFocusLeft);
+  const [stageMode, setStageMode] = useState(loadStageMode);
   const drag = useRef(null);
   const stepping = !editing && result !== null;
 
   useEffect(() => {
     saveFocusLeft(left);
   }, [left]);
+
+  useEffect(() => {
+    saveStageMode(stageMode);
+  }, [stageMode]);
 
   function grab(event) {
     const rect = event.currentTarget.parentElement?.getBoundingClientRect();
@@ -408,9 +471,25 @@ export default function FocusView({
           <span aria-hidden="true" />
         </div>
 
-        <section className="focus-stage" aria-label="Animation">
+        <section
+          className="focus-stage"
+          aria-label={stageMode === "output" ? "Output" : "Animation"}
+        >
           <div className="focus-pane-head">
-            <span className="focus-kicker">Animation</span>
+            <div className="focus-seg" role="group" aria-label="Output or Visualize">
+              {STAGE_MODES.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`focus-seg-item${stageMode === id ? " on" : ""}`}
+                  aria-pressed={stageMode === id}
+                  title={STAGE_MODE_BLURBS[id]}
+                  onClick={() => setStageMode(id)}
+                >
+                  {STAGE_MODE_LABELS[id]}
+                </button>
+              ))}
+            </div>
             <span className="focus-stage-meta">
               {result
                 ? `${trace.length} recorded ${trace.length === 1 ? "step" : "steps"}`
@@ -419,7 +498,15 @@ export default function FocusView({
           </div>
 
           <div className="focus-stage-body">
-            {result ? (
+            {stageMode === "output" ? (
+              <OutputPanel
+                runState={runState}
+                result={result}
+                running={running}
+                engine={engine}
+                onRun={onRun}
+              />
+            ) : result ? (
               trace.length === 0 ? (
                 <EmptyResult runState={runState} result={result} />
               ) : (
@@ -435,16 +522,18 @@ export default function FocusView({
             )}
           </div>
 
-          <Transport
-            trace={trace}
-            index={index}
-            playing={playing}
-            speed={speed}
-            runState={runState}
-            onJump={onJump}
-            onTogglePlay={onTogglePlay}
-            onSpeedChange={onSpeedChange}
-          />
+          {stageMode === "visualize" ? (
+            <Transport
+              trace={trace}
+              index={index}
+              playing={playing}
+              speed={speed}
+              runState={runState}
+              onJump={onJump}
+              onTogglePlay={onTogglePlay}
+              onSpeedChange={onSpeedChange}
+            />
+          ) : null}
         </section>
       </main>
     </div>
