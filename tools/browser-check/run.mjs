@@ -3100,15 +3100,38 @@ async function splayLab(browser) {
   await sleep(400);
 }
 
+// A real key press, so the panel is exercised the way a keyboard user meets it.
+const pressKey = async (browser, key, { vk, modifiers = 0, text } = {}) => {
+  const code = key === " " ? "Space" : key;
+  // Chrome needs the character a key produces for its default action to run.
+  const typed = text ?? (key === "Enter" ? "\r" : undefined);
+  const base = {
+    key,
+    code,
+    windowsVirtualKeyCode: vk,
+    modifiers,
+    ...(typed ? { text: typed, unmodifiedText: typed } : {}),
+  };
+  await browser.send("Input.dispatchKeyEvent", { type: "keyDown", ...base });
+  await browser.send("Input.dispatchKeyEvent", { type: "keyUp", ...base });
+  await sleep(80);
+};
+
 const readCompare = (browser) =>
   browser.evaluate(`(() => {
     const text = (selector) => document.querySelector(selector)?.textContent ?? null;
     const toggle = [...document.querySelectorAll('.ds-compare-block > button')][0];
     const section = document.querySelector('.ds-compare');
     const verdict = section?.querySelector('.ds-compare-verdict') ?? null;
+    const active = document.activeElement;
+    const inCompare = Boolean(section && active && active !== document.body && section.contains(active));
+    const choices = [...document.querySelectorAll('.ds-compare-choices .ds-btn')];
+    const stopSelector = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
     return {
       expanded: toggle?.getAttribute('aria-expanded') ?? null,
       toggleLabel: toggle?.textContent ?? null,
+      toggleTabIndex: toggle?.tabIndex ?? null,
+      toggleTag: toggle?.tagName ?? null,
       present: Boolean(section),
       caption: text('.ds-compare-source'),
       question: text('#ds-compare-question'),
@@ -3129,6 +3152,23 @@ const readCompare = (browser) =>
       verdict: verdict?.textContent ?? null,
       correct: verdict?.classList.contains('is-correct') ?? false,
       live: text('.ds-compare .ds-sr'),
+      focus: {
+        label: inCompare ? (active.textContent ?? '').trim() : null,
+        tag: active?.tagName ?? null,
+        inCompare,
+        isToggle: active === toggle,
+        choiceIndex: choices.indexOf(active),
+        pressed: inCompare ? (active.getAttribute('aria-pressed') ?? null) : null,
+        outline: inCompare
+          ? getComputedStyle(active).outlineStyle + ' ' + getComputedStyle(active).outlineWidth
+          : null,
+      },
+      stops: section ? section.querySelectorAll(stopSelector).length : 0,
+      paneStops: section
+        ? section.querySelectorAll(
+            '.ds-compare-panes button, .ds-compare-panes a[href], .ds-compare-panes input, .ds-compare-panes select, .ds-compare-panes textarea, .ds-compare-panes [tabindex]',
+          ).length
+        : 0,
       overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
       theme: document.documentElement.getAttribute('data-theme'),
     };
@@ -3319,6 +3359,120 @@ async function treeCompareLab(browser) {
   await browser.screenshot("compare-390");
   await browser.send("Emulation.clearDeviceMetricsOverride");
   await sleep(400);
+}
+
+async function treeCompareKeyboard(browser) {
+  console.log("\n--- Compare: keyboard operation and focus order ---");
+
+  // Leave the route first: the compare toggle survives a same-path navigation,
+  // and this section needs the panel closed to start from the toggle.
+  await openRoute(browser, "/visualizer/data-structures/array");
+  await browser.waitFor('document.querySelector(".ds-array")', 15000, "the array lab before compare keyboard");
+  await openRoute(browser, "/visualizer/data-structures/splay?preset=worked");
+  await browser.waitFor('document.querySelector(".ds-tree")', 15000, "the Splay lab for compare keyboard");
+  await browser.evaluate(`document.querySelector('.ds-compare-block > button').focus()`);
+  const start = await readCompare(browser);
+  check(
+    start.toggleTag === "BUTTON" &&
+      start.toggleTabIndex === 0 &&
+      start.expanded === "false" &&
+      start.focus.isToggle === true,
+    "the compare toggle is a keyboard stop before the panel opens",
+    `${start.toggleTag} | tabIndex ${start.toggleTabIndex} | expanded ${start.expanded} | focused ${start.focus.isToggle}`,
+  );
+
+  await pressKey(browser, "Enter", { vk: 13 });
+  const opened = await readCompare(browser);
+  check(
+    opened.expanded === "true" && opened.present && opened.stops === 4,
+    "Enter on the compare toggle opens the panel",
+    `${opened.expanded} | present ${opened.present} | ${opened.stops} stops`,
+  );
+
+  // Tab enters the panel at its first choice and never lands on a drawing.
+  await pressKey(browser, "Tab", { vk: 9 });
+  const first = await readCompare(browser);
+  check(
+    first.focus.inCompare && first.focus.choiceIndex === 0 && first.focus.label === "AVL",
+    "Tab from the toggle lands on the first guess",
+    `${first.focus.label} | inside ${first.focus.inCompare} | index ${first.focus.choiceIndex}`,
+  );
+  check(
+    first.focus.outline === "solid 2px",
+    "the focused guess shows a visible focus ring",
+    String(first.focus.outline),
+  );
+
+  const walked = [first.focus.label];
+  for (let step = 0; step < 3; step += 1) {
+    await pressKey(browser, "Tab", { vk: 9 });
+    walked.push((await readCompare(browser)).focus.label);
+  }
+  check(
+    walked.join(",") === "AVL,Splay,The same height,Show without predicting",
+    "Tab walks the guesses in reading order with no extra stops",
+    walked.join(","),
+  );
+
+  // Back to AVL, then pick it with the space bar instead of a click.
+  for (let step = 0; step < 3; step += 1) {
+    await pressKey(browser, "Tab", { vk: 9, modifiers: 8 });
+  }
+  await pressKey(browser, " ", { vk: 32, text: " " });
+  const picked = await readCompare(browser);
+  check(
+    picked.focus.label === "AVL" &&
+      picked.focus.pressed === "true" &&
+      picked.panes.length === 2 &&
+      /^Correct\. AVL is shorter/.test(picked.verdict ?? ""),
+    "Space picks the focused guess, keeps focus and reveals the trees",
+    `${picked.focus.label} | pressed ${picked.focus.pressed} | ${picked.verdict}`,
+  );
+  check(
+    picked.stops === 4 && picked.paneStops === 0,
+    "the revealed trees add no tab stops",
+    `${picked.stops} stops | ${picked.paneStops} in panes`,
+  );
+
+  // Four Tabs from the first guess leave the panel: nothing is appended.
+  for (let step = 0; step < 4; step += 1) {
+    await pressKey(browser, "Tab", { vk: 9 });
+  }
+  const exited = await readCompare(browser);
+  check(
+    !exited.focus.inCompare,
+    "Tab leaves the panel after the last guess",
+    `${exited.focus.tag} | inside ${exited.focus.inCompare}`,
+  );
+
+  await pressKey(browser, "Tab", { vk: 9, modifiers: 8 });
+  const back = await readCompare(browser);
+  check(
+    back.focus.inCompare && back.focus.label === "Show without predicting",
+    "Shift+Tab steps back in through the same order",
+    `${back.focus.label} | inside ${back.focus.inCompare}`,
+  );
+  for (let step = 0; step < 4; step += 1) {
+    await pressKey(browser, "Tab", { vk: 9, modifiers: 8 });
+  }
+  const atToggle = await readCompare(browser);
+  check(
+    atToggle.focus.isToggle === true && atToggle.toggleLabel === "Hide comparison",
+    "Shift+Tab walks the guesses back to the compare toggle",
+    `toggle focused ${atToggle.focus.isToggle} | label ${atToggle.toggleLabel}`,
+  );
+
+  await pressKey(browser, "Enter", { vk: 13 });
+  const closed = await readCompare(browser);
+  check(
+    !closed.present &&
+      closed.expanded === "false" &&
+      closed.toggleLabel === "Compare with AVL" &&
+      closed.focus.isToggle === true,
+    "Enter on the toggle closes the panel and keeps focus on the toggle",
+    `${closed.expanded} | present ${closed.present} | focused ${closed.focus.tag}`,
+  );
+  await browser.screenshot("compare-keyboard");
 }
 
 async function releaseRegressions(browser) {
@@ -3558,6 +3712,7 @@ async function main() {
     await avlLab(browser);
     await splayLab(browser);
     await treeCompareLab(browser);
+    await treeCompareKeyboard(browser);
     await releaseRegressions(browser);
     await consoleIsClean(browser);
   } finally {

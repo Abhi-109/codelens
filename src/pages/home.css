@@ -89,7 +89,7 @@
   font-size: clamp(42px, 4.6vw, 66px);
   font-weight: 800;
   line-height: 0.98;
-  letter-spacing: -3px;
+  letter-spacing: -0.01em;
   color: var(--text-h);
 }
 
@@ -404,7 +404,7 @@
   font-size: clamp(30px, 3.6vw, 44px);
   font-weight: 800;
   line-height: 1.04;
-  letter-spacing: -1.5px;
+  letter-spacing: -0.01em;
   color: var(--text-h);
 }
 
@@ -931,7 +931,7 @@
   font-size: clamp(32px, 4vw, 48px);
   font-weight: 800;
   line-height: 1.04;
-  letter-spacing: -1.8px;
+  letter-spacing: -0.01em;
   color: var(--text-h);
 }
 
@@ -1069,7 +1069,6 @@
 
   .land-title {
     font-size: clamp(38px, 11vw, 52px);
-    letter-spacing: -2.2px;
   }
 
   .land-lede {

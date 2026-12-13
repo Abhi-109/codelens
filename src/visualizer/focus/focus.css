@@ -619,7 +619,7 @@ button.focus-code-line.is-error {
   font-size: clamp(26px, 3.4vw, 40px);
   font-weight: 650;
   line-height: 1.12;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   color: var(--text-h);
 }
 
