@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { SHAPE_KINDS, UNKNOWN_REASON, lineShape } from "./lineShape.js";
+import { SHAPE_KINDS, UNKNOWN_REASON, lineReferences, lineShape } from "./lineShape.js";
 
 const shapeOf = (source, line = 1, env = null) => lineShape(source, line, { env });
 const REASONS = Object.values(UNKNOWN_REASON);
@@ -390,4 +390,50 @@ test("every recognized kind is declared and every unknown carries a reason", () 
     assert.equal(result.kind, "unknown");
     assert.ok(REASONS.includes(result.reason), `${source} -> ${result.reason}`);
   }
+});
+
+// --- lineReferences: every subscript the stage's pointers can use ----------
+
+test("lineReferences reads subscripts on a line that is not a mutation", () => {
+  const source = 'if text[i] == text[i - 1]:\n    count += 1\n';
+  const { statement, refs } = lineReferences(source, 1, { env: { i: 3 } });
+  assert.equal(statement.startLine, 1);
+  assert.equal(statement.endLine, 1);
+  assert.deepEqual(
+    refs.map((ref) => ref.text),
+    ["text[i]", "text[i - 1]"],
+  );
+  assert.equal(refs[0].access[0].value, 3);
+  assert.equal(refs[1].access[0].value, 2, "the env evaluates `i - 1` too");
+  // `count += 1` is a mutation line with no reference at all.
+  assert.deepEqual(lineReferences(source, 2).refs, []);
+});
+
+test("lineReferences reports one statement once and skips bare names", () => {
+  const source = "grid = [\n    [1, 0],\n]\nprint(grid, out)\n";
+  const whole = lineReferences(source, 2);
+  assert.equal(whole.statement.startLine, 1);
+  assert.equal(whole.statement.endLine, 3);
+  assert.deepEqual(whole.refs, [], "a literal list and bare names are not references");
+  const call = lineReferences(source, 4);
+  assert.equal(call.statement.startLine, 4);
+  assert.deepEqual(call.refs, [], "a call's bare arguments are not references");
+  // Asking for another line of the same statement yields the same answer.
+  assert.deepEqual(lineReferences(source, 3), whole);
+});
+
+test("lineReferences never scans strings, comments or blank lines", () => {
+  assert.deepEqual(lineReferences("# a[i] = 1\n", 1), { statement: null, refs: [] });
+  assert.deepEqual(lineReferences("\n", 1), { statement: null, refs: [] });
+  const fstring = lineReferences('x = f"a[i]"\n', 1);
+  assert.equal(fstring.statement.startLine, 1);
+  assert.deepEqual(fstring.refs, []);
+});
+
+test("lineReferences is pure, deterministic and JSON-safe", () => {
+  const source = "if a[i] and b[j + 1]:\n    pass\n";
+  const first = lineReferences(source, 1, { env: { i: 0, j: 1 } });
+  const again = lineReferences(source, 1, { env: { i: 0, j: 1 } });
+  assert.deepEqual(first, again);
+  assert.doesNotThrow(() => JSON.stringify(first));
 });

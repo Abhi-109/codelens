@@ -666,3 +666,48 @@ export function lineShape(source, line, { env = null } = {}) {
     return unknown(UNKNOWN_REASON.malformed);
   }
 }
+
+/**
+ * Every reference the statement containing `line` reads or writes, whatever
+ * the statement does: a mutation, a comparison, a condition or a print.
+ * `lineShape` only recognizes mutations, so the stage's index pointers use
+ * this to see the subscripts on lines like `if s[left] != s[right]:`.
+ *
+ * Syntax only, exactly like `lineShape`: names are collected with their
+ * `.attr` and `[subscript]` accessors as written, and each subscript's
+ * `value` is evaluated only when `env` is supplied. A name with no accessor
+ * (`print(out)`) is not a reference here. Text inside strings and comments is
+ * never scanned, and one statement is reported once no matter which of its
+ * lines is asked for.
+ *
+ * @param {string} source the source the run was made from
+ * @param {number} line the 1-based line of the trace event
+ * @param {{ env?: Object|null }} [options] names to safe integers
+ * @returns {{statement: Object|null, refs: Array}} `statement` is
+ *   `{text, startLine, endLine}` when a statement contains the line
+ */
+export function lineReferences(source, line, { env = null } = {}) {
+  try {
+    const extracted = extractStatement(source, line);
+    const statement = extracted.statement ?? null;
+    if (!statement) return { statement: null, refs: [] };
+    const tokens = tokenize(statement.text);
+    if (tokens === null) return { statement, refs: [] };
+    const annotated = annotate(tokens);
+    if (annotated === null) return { statement, refs: [] };
+    const refs = [];
+    const seen = new Set();
+    for (let i = 0; i < annotated.length; i += 1) {
+      if (annotated[i].type !== "name") continue;
+      const parsed = parseReferenceAt(annotated, statement.text, env, i);
+      if (!parsed) continue;
+      const ref = parsed.ref;
+      if (ref.access.length === 0 || seen.has(ref.canonical)) continue;
+      seen.add(ref.canonical);
+      refs.push(ref);
+    }
+    return { statement, refs };
+  } catch {
+    return { statement: null, refs: [] };
+  }
+}
