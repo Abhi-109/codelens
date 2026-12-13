@@ -96,6 +96,14 @@ function TextCard({ text, registerNode }) {
             <span className="motion-char-index" aria-hidden="true">
               {cell.index}
             </span>
+            {cell.pointer?.length ? (
+              <span
+                className="motion-char-pointer"
+                title={`${cell.pointer.join(", ")} points at ${text.name}[${cell.index}]`}
+              >
+                {cell.pointer.join(" · ")}
+              </span>
+            ) : null}
           </span>
         ))}
       </div>
@@ -210,6 +218,14 @@ function Slot({ slot, registerNode }) {
             <Value node={slot} />
           </span>
           <span className="motion-cell-index">{slot.index}</span>
+          {slot.pointer?.length ? (
+            <span
+              className="motion-pointer"
+              title={`${slot.pointer.join(", ")} points at cell ${slot.index}`}
+            >
+              {slot.pointer.join(" · ")}
+            </span>
+          ) : null}
         </>
       ) : (
         <>

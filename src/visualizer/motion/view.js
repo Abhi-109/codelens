@@ -250,7 +250,7 @@ function variableView(variable, flags) {
   };
 }
 
-function slotView(slot, flags) {
+function slotView(slot, flags, pointers) {
   return {
     ...slot,
     entering: flags.entering.has(slot.key),
@@ -262,7 +262,21 @@ function slotView(slot, flags) {
     // Proven by the recording, not by this step's actions, so a swap that
     // starts now never clears a position settled earlier.
     settled: flags.settled.has(slot.key),
+    // Where the step's line (or a standing index variable) points, as the
+    // label to draw under this cell. Never a claim about change or compare.
+    pointer: pointers?.get(slot.key) ?? null,
   };
+}
+
+/** The step's pointer facts, grouped by the slot key they mark. */
+function pointerLabels(plan) {
+  const grouped = new Map();
+  for (const fact of plan?.pointers ?? []) {
+    const labels = grouped.get(fact.key);
+    if (labels === undefined) grouped.set(fact.key, [fact.label]);
+    else if (!labels.includes(fact.label)) labels.push(fact.label);
+  }
+  return grouped;
 }
 
 /* A runaway recursion records about a thousand frames. The call stack is
@@ -347,8 +361,8 @@ function frameView(frame, flags, returned, currentLine) {
   };
 }
 
-function objectView(object, flags) {
-  const slots = object.slots.map((slot) => slotView(slot, flags));
+function objectView(object, flags, pointers) {
+  const slots = object.slots.map((slot) => slotView(slot, flags, pointers));
   return {
     ...object,
     entering: flags.entering.has(object.key),
@@ -828,12 +842,13 @@ export function motionView(plan, stage = null) {
   const previousNodes = plan.previousState ? motionNodes(plan.previousState) : null;
   const previous = flatten(previousNodes);
   const flags = flagsFor(plan);
+  const pointers = pointerLabels(plan);
   const returned = returnOf(plan);
   const scalars = scalarTiles(plan, flags, previous);
   const texts = textCards(scalars.scalars);
   const result = stageResult(stage?.trace, plan.index, stage?.result ?? null);
   const feedback = operationFeedback(plan, result.io);
-  const objects = plan.nodes.objects.map((object) => objectView(object, flags));
+  const objects = plan.nodes.objects.map((object) => objectView(object, flags, pointers));
 
   // A seek, reset, hold or reduced-motion presentation renders the exact
   // target directly. Only a real adjacent animation may show a removed node.
@@ -880,8 +895,12 @@ export function motionView(plan, stage = null) {
     scalarsHidden: scalars.scalarsHidden,
     // Strings of two or more characters become character cells. The scalar
     // tiles remain in the model (and in the tests); the renderer skips the
-    // ones that are drawn as cards instead.
-    texts: texts.cards,
+    // ones that are drawn as cards instead. A character cell carries its
+    // pointer with the same key the plan built the fact from.
+    texts: texts.cards.map((card) => ({
+      ...card,
+      chars: card.chars.map((cell) => ({ ...cell, pointer: pointers.get(cell.key) ?? null })),
+    })),
     textsSkipped: texts.skipped,
     textScalarKeys: [...texts.scalarKeys],
     lastReturn: result.lastReturn,

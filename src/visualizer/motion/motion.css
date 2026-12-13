@@ -668,6 +668,21 @@
   opacity: 0.65;
 }
 
+/* The same pointer, sized for a character cell: the label is still the
+ * signal, and the cell grows around it instead of clipping it. */
+.motion-char-pointer {
+  margin: 0 2px 3px;
+  padding: 0 4px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-pill);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font: 600 9px/1.6 var(--mono);
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: nowrap;
+}
+
 .motion-text-more {
   font-size: 10px;
   color: var(--text);
@@ -970,6 +985,23 @@
   color: var(--text);
   text-align: center;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* An index pointer: the label under the cell the step's line reads or
+ * writes, or where a standing index variable currently points. The label
+ * text is the signal — the accent only makes it findable — so the marker
+ * never claims a change or a comparison by its colour. */
+.motion-pointer {
+  margin: 0 8px 8px;
+  padding: 0 6px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-pill);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font: 600 10px/1.7 var(--mono);
+  letter-spacing: 0.04em;
+  text-align: center;
   white-space: nowrap;
 }
 
