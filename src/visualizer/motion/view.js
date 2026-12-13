@@ -9,6 +9,7 @@
 // briefly showing a made-up intermediate value.
 
 import { showValue } from "../../tracer/values.js";
+import { narrate } from "./narration.js";
 import { MOTION_OPERATION, motionNodes, motionTargetKey } from "./plan.js";
 import { stageResult } from "./stageResult.js";
 import { textCards } from "./text.js";
@@ -859,7 +860,9 @@ export function motionView(plan, stage = null) {
     mode: plan.mode,
     feedback,
     comparison: comparisonOf(plan),
-    explanation: feedback?.explanation ?? null,
+    // The step's sentence: what the motion itself proved, else the narration
+    // layer's reading of the same trace. Never a guess.
+    explanation: feedback?.explanation ?? narrate(plan, stage),
     // The first position has no mutation to show, but it is still the moment
     // the program began. Say that instead of leaving the canvas blank.
     intro:

@@ -761,6 +761,24 @@ export default function MotionStage({ plan, trace = [], result = null }) {
         ) : null}
       </div>
 
+      {/* The caption line: one sentence about this step, right under the step
+          head so it is read first and never sits below the fold. It is built
+          from the same plan as the head, so the two cannot disagree, and it is
+          a live region because stepping announces the new sentence. */}
+      {view.explanation ? (
+        <div className="motion-explain-row" aria-live="polite">
+          <span
+            className={classNames(
+              "motion-explain-kind",
+              `is-${view.feedback?.kind ?? "neutral"}`,
+            )}
+          >
+            {view.feedback?.kind ?? "step"}
+          </span>
+          <p className="motion-explain">{view.explanation}</p>
+        </div>
+      ) : null}
+
       {view.frames.length > 0 ? (
         <section
           className={classNames("motion-frames", compactFrames && "is-compact")}
@@ -788,8 +806,8 @@ export default function MotionStage({ plan, trace = [], result = null }) {
         </section>
       ) : null}
 
-      {/* The data and the sentence about it are one group, so the explanation
-          sits directly under the array instead of at the foot of the canvas. */}
+      {/* The data itself: values, cards and structures, centred as one group.
+          The sentence about the step lives above, under the step head. */}
       <div className="motion-data">
         {view.lastReturn ? <ReturnTile returned={view.lastReturn} /> : null}
 
@@ -865,20 +883,6 @@ export default function MotionStage({ plan, trace = [], result = null }) {
                   ? `Line ${view.line}: ${view.lineText}`
                   : view.feedback?.text ?? "The recording shows no drawable values here.")}
             </p>
-          </div>
-        ) : null}
-
-        {view.explanation ? (
-          <div className="motion-explain-row">
-            <span
-              className={classNames(
-                "motion-explain-kind",
-                `is-${view.feedback?.kind ?? "neutral"}`,
-              )}
-            >
-              {view.feedback?.kind ?? "step"}
-            </span>
-            <p className="motion-explain">{view.explanation}</p>
           </div>
         ) : null}
       </div>

@@ -395,6 +395,10 @@ export function planMotion(
     compareEvent: raw?.event === "compare" ? raw : null,
     line,
     lineText,
+    // The program text this plan was built from. The narration layer reads the
+    // same source the head's line text came from, so the sentence and the
+    // highlighted line can never describe different programs.
+    source: typeof source === "string" ? source : "",
     transition,
     previousIndex: Number.isInteger(previousIndex) ? previousIndex : null,
     mode: reducedMotion ? MOTION_MODE.reduced : MOTION_MODE.full,
