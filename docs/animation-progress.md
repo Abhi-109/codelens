@@ -1,13 +1,39 @@
 # Animation visualizer: progress
 
 **Current phase:** Visualizer teaching (make it teach) — Task 0 (four programs +
-screenshot clarity audit) and Task 1 (Output | Visualize toggle) done; narration
-(why-sentences) is next.
+screenshot clarity audit), Task 1 (Output | Visualize toggle) and Task 2
+(why-sentences) done; data-shaped renderers are next.
 **Current milestone:** Focus is the default visualizer; Studio keeps every existing
 canvas and inspector behind one toggle. See `docs/redesign.md`.
 **Last updated:** 2026-12-13
 
 ## Visualizer teaching phase (started 2026-12-13)
+- **Task 2 — the why-sentence on every step.** New
+  `src/visualizer/motion/narration.js`: `narrate(plan, stage)` returns the one
+  plain sentence for the current step. Precedence is deliberate — the motion
+  step's own proven sentence first (swap/insert/compare/I/O wording stays
+  byte-for-byte, pinned by existing tests), otherwise the existing teaching
+  layer's `explainStep(trace, index, source)` reading of the same trace, plus
+  one generic refinement: a line that continues an earlier bracket names the
+  line its expression starts on (flood-fill's first capture no longer reads
+  "Evaluates this part of the expression."). Returns null only when there is
+  no recording to narrate — nothing is ever invented. `plan.js` now carries
+  `source` (it already received it), and `view.js` wires
+  `feedback?.explanation ?? narrate(plan, stage)`. In `MotionStage.jsx` the
+  sentence row moved from the bottom of the data block (below the fold) to
+  directly under the step head with `aria-live="polite"`, per the spec's
+  caption line; `motion.css` comments follow it (tokens only, both themes).
+  Six new unit tests in `src/visualizer/motion/narration.test.mjs` (added to
+  the `test:js` list; 1024 → 1030, README + badge updated). New harness
+  section `stageNarration` in `tools/browser-check/run.mjs` (+10 checks, two
+  older checks updated for the new placement): live region, head → sentence →
+  data geometry in the viewport, **all 41 run-length steps carry a sentence**,
+  a variable-only step says `Adds 1 to count; it is now 3.`, and the
+  motion-proved `The value "eat" enters at index 0.` stays primary.
+  **check:browser 390/390.** Six screenshots eyeballed (first/count/key steps
+  in both themes, anagrams insert, 390 px) — sentence above the fold
+  everywhere, 0 console errors. Known tension until Task 4: the chip can still
+  lag ("no data change") while the sentence already states the change.
 - **Task 1 — the Output | Visualize toggle.** The Focus stage's pane head now
   carries a two-position toggle. The choice is presentation only, in a new
   `src/visualizer/stageMode.js` written like `vizMode.js`: same traced engine,

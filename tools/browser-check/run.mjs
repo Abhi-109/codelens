@@ -15,6 +15,7 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { freePort, launch } from "./cdp.mjs";
+import { EXAMPLES } from "../../src/examples.js";
 
 const ROOT = new URL("../../", import.meta.url);
 const OUT = join(tmpdir(), "codelens-browser-shots");
@@ -37,6 +38,12 @@ a[0], a[1] = a[1], a[0]
 a[0], a[1] = a[1], a[0]
 print(a)
 `;
+
+// The teaching programs the narration section pins sentences against. The
+// sources come from src/examples.js, so editing an example cannot leave the
+// pinned step indices silently behind (the trace-length checks agree).
+const RUN_LENGTH = EXAMPLES.find((entry) => entry.id === "run-length").code;
+const GROUP_ANAGRAMS = EXAMPLES.find((entry) => entry.id === "group-anagrams").code;
 
 const LONG_ARRAY = `values = [1000000 + i * 7 for i in range(24)]
 total = sum(values)
@@ -183,6 +190,9 @@ function readStage(browser) {
       explainTop: explain ? Math.round(explain.getBoundingClientRect().top) : null,
       rowBottom: row ? Math.round(row.getBoundingClientRect().bottom) : null,
       stageBottom: Math.round(stage.getBoundingClientRect().bottom),
+      headBottom: Math.round(
+        stage.querySelector(".motion-stage-head")?.getBoundingClientRect().bottom ?? -1,
+      ),
       stageLeft: Math.round(stage.getBoundingClientRect().left),
       stageRight: Math.round(stage.getBoundingClientRect().right),
       stageScrolls: stage.scrollWidth > stage.clientWidth + 1,
@@ -684,7 +694,11 @@ async function interruption(browser) {
     "reset clears active, compare and settled flags",
     reset.cells.map((cell) => cell.cls.join(",")).join(" | "),
   );
-  check(reset.explanation === null, "reset clears the sentence", String(reset.explanation));
+  check(
+    reset.explanation !== null && /starts running/.test(reset.explanation),
+    "reset shows the first step's own sentence, not a later step's",
+    String(reset.explanation),
+  );
   check(
     reset.cells.every((cell) => !moved(cell)),
     "reset leaves no transform",
@@ -775,9 +789,12 @@ async function bubbleSort(browser) {
   );
   check(
     compare.explainTop !== null &&
-      compare.rowBottom !== null,
-    "the sentence sits directly under the array",
-    `${compare.rowBottom} -> ${compare.explainTop}`,
+      compare.rowBottom !== null &&
+      compare.headBottom >= 0 &&
+      compare.explainTop >= compare.headBottom &&
+      compare.explainTop < compare.rowBottom,
+    "the sentence sits under the step head, above the array",
+    `head ${compare.headBottom} -> sentence ${compare.explainTop} -> array ${compare.rowBottom}`,
   );
   await browser.screenshot("compare-5");
 
@@ -1638,6 +1655,101 @@ async function outputModeToggle(browser) {
     restored.pressed.length === 1 && restored.pressed[0] === "Visualize" && restored.stored === "visualize",
     "the section leaves Visualize selected and saved",
     `${JSON.stringify(restored.pressed)} | ${restored.stored}`,
+  );
+}
+
+// --- D4. the stage's one-sentence narration --------------------------------
+
+/** What the stage says about the current step, in one read. */
+const readNarration = (browser) =>
+  browser.evaluate(`(() => {
+    const stage = document.querySelector(".motion-stage");
+    const row = stage?.querySelector(".motion-explain-row");
+    const sentence = stage?.querySelector(".motion-explain");
+    const head = stage?.querySelector(".motion-stage-head");
+    const data = stage?.querySelector(".motion-data");
+    const box = (element) => (element ? element.getBoundingClientRect() : null);
+    const sentenceBox = box(sentence);
+    const headBox = box(head);
+    const dataBox = box(data);
+    const slider = document.querySelector('input[aria-label="Step"]');
+    return {
+      index: Number(slider?.value ?? -1),
+      max: Number(slider?.max ?? -1),
+      text: sentence?.textContent ?? null,
+      live: row?.getAttribute("aria-live") ?? null,
+      sentenceTop: sentenceBox ? Math.round(sentenceBox.top) : null,
+      headBottom: headBox ? Math.round(headBox.bottom) : null,
+      dataTop: dataBox ? Math.round(dataBox.top) : null,
+      inViewport: sentenceBox
+        ? sentenceBox.top >= 0 && sentenceBox.bottom <= window.innerHeight
+        : false,
+    };
+  })()`);
+
+async function stageNarration(browser) {
+  console.log("\n--- the stage's one-sentence narration ---");
+  await openProgram(browser, RUN_LENGTH);
+  const program = await readStage(browser);
+  check(program.max === 40, "run-length records 41 steps", String(program.max + 1));
+
+  // The caption is a live line under the step head, above the data.
+  const first = await readNarration(browser);
+  check(first.live === "polite", "the sentence is a polite live region", String(first.live));
+  check(
+    typeof first.text === "string" && first.text.trim().length > 0,
+    "the first step has a sentence",
+    String(first.text),
+  );
+  check(
+    first.headBottom >= 0 && first.sentenceTop !== null && first.sentenceTop >= first.headBottom,
+    "the sentence sits directly under the step head",
+    `head ${first.headBottom} -> sentence ${first.sentenceTop}`,
+  );
+  check(
+    first.dataTop !== null && first.sentenceTop !== null && first.sentenceTop < first.dataTop,
+    "the sentence sits above the data",
+    `sentence ${first.sentenceTop} -> data ${first.dataTop}`,
+  );
+  check(first.inViewport, "the sentence is inside the viewport", String(first.sentenceTop));
+
+  // Every step of the run gets one: walk the whole trace.
+  const missing = [];
+  for (let index = 0; index <= first.max; index += 1) {
+    await browser.setValue('input[aria-label="Step"]', index);
+    await sleep(150);
+    let step = await readNarration(browser);
+    if (step.index !== index) {
+      await sleep(250);
+      step = await readNarration(browser);
+    }
+    if (typeof step.text !== "string" || step.text.trim().length === 0) missing.push(index);
+  }
+  check(
+    missing.length === 0,
+    `all ${first.max + 1} steps carry a sentence`,
+    missing.length === 0 ? `${first.max + 1}/${first.max + 1}` : `missing at ${missing.join(", ")}`,
+  );
+
+  // A step only a local can see still says what the line did.
+  await seek(browser, 11);
+  const loopStep = await readNarration(browser);
+  check(
+    loopStep.index === 11 && /Adds 1 to count; it is now 3\./.test(loopStep.text ?? ""),
+    "a variable-only step says what the line did",
+    String(loopStep.text),
+  );
+
+  // A motion-proved step keeps the sentence about the motion.
+  await openProgram(browser, GROUP_ANAGRAMS);
+  const grouped = await readStage(browser);
+  check(grouped.max === 34, "group-anagrams records 35 steps", String(grouped.max + 1));
+  await seek(browser, 9);
+  const keyed = await readNarration(browser);
+  check(
+    keyed.index === 9 && /The value "eat" enters at index 0\./.test(keyed.text ?? ""),
+    "a motion-proved step keeps the sentence about the motion",
+    String(keyed.text),
   );
 }
 
@@ -3877,6 +3989,7 @@ async function main() {
     await fallbacks(browser);
     await inputSteps(browser);
     await outputModeToggle(browser);
+    await stageNarration(browser);
     await productPages(browser);
     await avlLab(browser);
     await splayLab(browser);
