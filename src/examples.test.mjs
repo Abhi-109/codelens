@@ -37,3 +37,20 @@ test("an unknown id resolves to nothing rather than a guess", () => {
   assert.equal(exampleById(""), null);
   assert.equal(exampleById(undefined), null);
 });
+
+// The four teaching programs of the visualizer-teaching phase. Each one is a
+// title plus one plain sentence, because the picker shows both.
+const TEACHING_IDS = ["run-length", "flood-fill", "group-anagrams", "palindrome"];
+
+test("the four teaching programs exist with a one-line description", () => {
+  for (const id of TEACHING_IDS) {
+    const example = exampleById(id);
+    assert.ok(example, `${id} is in the list`);
+    assert.equal(
+      example.description.split("\n").length,
+      1,
+      `${id} has exactly one description line`,
+    );
+    assert.ok(example.description.trim().length > 0, `${id} has a description`);
+  }
+});

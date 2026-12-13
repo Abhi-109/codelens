@@ -1,11 +1,32 @@
 # Animation visualizer: progress
 
-**Current phase:** Next-level redesign — Phases 0, 2 and 3 (universal value kinds)
-done; Phase 1 (design foundation) is next. The historical Phase 1 diff-engine work is
-done through task 6.
+**Current phase:** Visualizer teaching (make it teach) — Task 0 (four programs +
+screenshot clarity audit) done; the Output | Visualize toggle is next.
 **Current milestone:** Focus is the default visualizer; Studio keeps every existing
 canvas and inspector behind one toggle. See `docs/redesign.md`.
-**Last updated:** 2026-11-25
+**Last updated:** 2026-12-13
+
+## Visualizer teaching phase (started 2026-12-13)
+- **Task 0 — baseline audit, nothing fixed yet.** Four programs joined
+  `src/examples.js` (`run-length`, `flood-fill`, `group-anagrams`, `palindrome`;
+  title + one-line description each, data only — no picker UI changed), with a test
+  pinning id/description shape. `tools/browser-check/teaching-audit.mjs` (audit-only,
+  `check:browser` untouched) runs each in the real app and screenshots five cursor
+  positions — first step, loop/recursion iteration, key moment, final print, last
+  step — chosen from real `tracer.run_trace` dumps, in both themes at desktop plus
+  one 390 px shot: **44 PNGs, zero console errors**, with trace-length assertions
+  (41/425/35/28 steps) verified against the step slider. Every PNG was opened and
+  scored 0/1/2 on six criteria (what changed, why, line↔object link, picture = data,
+  distinct moments, calm hero). **Result: 128/240 (avg 1.07/2)**; light theme
+  re-scored shot-by-shot with no delta. Worst: line↔object link 0.75 (never a 2,
+  plus one wrong-line attribution in group-anagrams), why-sentence 0.80 (18/40
+  captures have none), moments 0.85. Full tables, the top-8 ranked problems and the
+  responsible files: `docs/visualizer-teaching-audit.md`. Screenshots regenerate
+  with the script into the OS temp dir (`codelens-teaching-audit/`).
+- **Working-tree note:** unrelated uncommitted changes (`package.json` `check:pages`
+  script, focus/keyboard checks in `tools/browser-check/run.mjs`, several CSS files,
+  `tools/browser-check/pages.mjs`) predate this task and were left untouched; only
+  the Task 0 files were committed.
 
 ## Next-level redesign (started 2026-11-24)
 - **Visual identity and 3D landing (2026-11-25).** The light theme now uses the

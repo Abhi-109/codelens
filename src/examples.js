@@ -82,6 +82,34 @@ export const EXAMPLES = [
     code:
       "numbers = [4, 2, 5, 1, 3]\n\nfor i in range(len(numbers)):\n    for j in range(len(numbers) - i - 1):\n        if numbers[j] > numbers[j + 1]:\n            numbers[j], numbers[j + 1] = numbers[j + 1], numbers[j]\n\nprint(numbers)\n",
   },
+  {
+    id: "run-length",
+    name: "Run-length encoding",
+    description: "Squeeze repeated letters into a letter-and-count strip, one pointer at a time.",
+    code:
+      'text = "aaabccdd"\nout = ""\ncount = 1\nfor i in range(1, len(text)):\n    if text[i] == text[i - 1]:\n        count += 1\n    else:\n        out += text[i - 1] + str(count)\n        count = 1\nout += text[-1] + str(count)\nprint(out)\n',
+  },
+  {
+    id: "flood-fill",
+    name: "Flood fill",
+    description: "Recolor a connected region of a grid by recursing into every neighbour.",
+    code:
+      "grid = [\n    [1, 1, 0, 0],\n    [1, 0, 0, 1],\n    [1, 1, 0, 1],\n    [0, 1, 1, 1],\n]\n\n\ndef fill(r, c):\n    if r < 0 or r >= 4 or c < 0 or c >= 4:\n        return\n    if grid[r][c] != 1:\n        return\n    grid[r][c] = 2\n    fill(r + 1, c)\n    fill(r - 1, c)\n    fill(r, c + 1)\n    fill(r, c - 1)\n\n\nfill(0, 0)\nprint(grid)\n",
+  },
+  {
+    id: "group-anagrams",
+    name: "Group anagrams",
+    description: "Bucket words by a computed key so anagrams land in the same drawer.",
+    code:
+      'words = ["eat", "tea", "tan", "ate", "nat"]\ngroups = {}\nfor word in words:\n    key = "".join(sorted(word))\n    if key not in groups:\n        groups[key] = []\n    groups[key].append(word)\nprint(groups)\n',
+  },
+  {
+    id: "palindrome",
+    name: "Palindrome check",
+    description: "Walk two pointers toward the middle until a pair disagrees.",
+    code:
+      's = "racecar"\nleft, right = 0, len(s) - 1\nok = True\nwhile left < right:\n    if s[left] != s[right]:\n        ok = False\n        break\n    left += 1\n    right -= 1\nprint(ok)\n',
+  },
 ];
 
 /** The example a fresh workspace opens on: recursion shows the call stack. */
