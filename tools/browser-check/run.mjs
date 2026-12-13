@@ -44,6 +44,8 @@ print(a)
 // pinned step indices silently behind (the trace-length checks agree).
 const RUN_LENGTH = EXAMPLES.find((entry) => entry.id === "run-length").code;
 const GROUP_ANAGRAMS = EXAMPLES.find((entry) => entry.id === "group-anagrams").code;
+const FLOOD_FILL = EXAMPLES.find((entry) => entry.id === "flood-fill").code;
+const PALINDROME = EXAMPLES.find((entry) => entry.id === "palindrome").code;
 
 const LONG_ARRAY = `values = [1000000 + i * 7 for i in range(24)]
 total = sum(values)
@@ -1750,6 +1752,141 @@ async function stageNarration(browser) {
     keyed.index === 9 && /The value "eat" enters at index 0\./.test(keyed.text ?? ""),
     "a motion-proved step keeps the sentence about the motion",
     String(keyed.text),
+  );
+}
+
+// --- D5. the stage's index pointers ----------------------------------------
+
+/** Every pointer pill on the stage, with the cell it marks and its geometry. */
+const readPointers = (browser) =>
+  browser.evaluate(`(() => {
+    const stage = document.querySelector(".motion-stage");
+    if (!stage) return null;
+    const box = stage.getBoundingClientRect();
+    const pills = [...stage.querySelectorAll(".motion-pointer, .motion-char-pointer")].map((el) => {
+      const cell = el.closest(".motion-cell");
+      const char = el.closest(".motion-char");
+      const index = cell?.querySelector(".motion-cell-index") ?? char?.querySelector(".motion-char-index");
+      const rect = el.getBoundingClientRect();
+      return {
+        label: el.textContent,
+        kind: cell ? "cell" : "char",
+        at: Number(index?.textContent ?? -1),
+        owner: cell
+          ? (el.closest(".motion-object")?.querySelector(".motion-object-label")?.textContent ?? "")
+          : (el.closest(".motion-text")?.querySelector(".motion-text-name")?.textContent ?? ""),
+        inside: rect.left >= box.left - 1 && rect.right <= box.right + 1,
+        inViewport: rect.top >= 0 && rect.bottom <= window.innerHeight,
+      };
+    });
+    return {
+      index: Number(document.querySelector('input[aria-label="Step"]').value),
+      line: stage.querySelector(".motion-line")?.textContent ?? null,
+      pills,
+    };
+  })()`);
+
+/** The one pill with this label on this cell of this container, or null. */
+const pillAt = (stage, label, at, owner) =>
+  stage?.pills.find(
+    (pill) => pill.label === label && pill.at === at && (owner === null || pill.owner === owner),
+  ) ?? null;
+
+const pillDetail = (stage) =>
+  stage
+    ? stage.pills.length === 0
+      ? "no pointers"
+      : stage.pills.map((p) => `"${p.label}" on ${p.owner}[${p.at}]`).join(" | ")
+    : "no stage";
+
+async function stagePointers(browser) {
+  console.log("\n--- the stage's index pointers ---");
+
+  // The line's own subscripts, plus the standing `i`, on the right characters.
+  await openProgram(browser, RUN_LENGTH);
+  const run = await readStage(browser);
+  check(run.max === 40, "run-length records 41 steps", String(run.max + 1));
+
+  const first = await readPointers(browser);
+  check(
+    first.pills.length === 0,
+    "the first step points at nothing: nothing is recorded yet",
+    pillDetail(first),
+  );
+
+  // Line 6 (`count += 1`) never mentions `i`, but `i` still points somewhere.
+  await seek(browser, 11);
+  const standing = await readPointers(browser);
+  check(
+    pillAt(standing, "i", 2, "text") !== null,
+    "an index variable keeps its pointer on a line that does not use it",
+    pillDetail(standing),
+  );
+
+  // Line 8 reads `text[i - 1]`: the line points at cell 2, `i` itself at 3.
+  await seek(browser, 15);
+  const lineStep = await readPointers(browser);
+  check(
+    pillAt(lineStep, "i - 1", 2, "text") !== null,
+    "the step's line points at the cell its expression names",
+    pillDetail(lineStep),
+  );
+  check(
+    pillAt(lineStep, "i", 3, "text") !== null,
+    "the standing pointer stays on the variable's own cell",
+    pillDetail(lineStep),
+  );
+  check(
+    lineStep.pills.every((pill) => pill.inside && pill.inViewport),
+    "every pointer sits inside the stage and the viewport",
+    lineStep.pills.map((p) => `${p.label} inside=${p.inside} inViewport=${p.inViewport}`).join(" | "),
+  );
+
+  // A nested subscript points at each link: the row, then the cell in it.
+  await openProgram(browser, FLOOD_FILL);
+  const grid = await readStage(browser);
+  check(grid.max === 424, "flood-fill records 425 steps", String(grid.max + 1));
+  await seek(browser, 16);
+  const recolour = await readPointers(browser);
+  check(
+    pillAt(recolour, "r", 0, "grid") !== null,
+    "the outer subscript points at the row it names",
+    pillDetail(recolour),
+  );
+  check(
+    pillAt(recolour, "c", 0, "grid[0]") !== null,
+    "the inner subscript points at the cell in that row",
+    pillDetail(recolour),
+  );
+
+  // At the boundary r is 4: outside the grid, so there is no cell to point at.
+  await seek(browser, 83);
+  const boundary = await readPointers(browser);
+  check(
+    boundary.pills.length === 0,
+    "an index outside the grid points at no cell",
+    pillDetail(boundary),
+  );
+
+  // Two standing pointers on the pair that walks toward the middle.
+  await openProgram(browser, PALINDROME);
+  const palindrome = await readStage(browser);
+  check(palindrome.max === 27, "palindrome records 28 steps", String(palindrome.max + 1));
+  await seek(browser, 9);
+  const walking = await readPointers(browser);
+  check(
+    pillAt(walking, "left", 1, "s") !== null && pillAt(walking, "right", 6, "s") !== null,
+    "both walking pointers mark their own character",
+    pillDetail(walking),
+  );
+
+  // When both names reach the middle cell they share one label.
+  await seek(browser, 23);
+  const middle = await readPointers(browser);
+  check(
+    pillAt(middle, "left · right", 3, "s") !== null,
+    "two names for one cell join in one label",
+    pillDetail(middle),
   );
 }
 
@@ -3990,6 +4127,7 @@ async function main() {
     await inputSteps(browser);
     await outputModeToggle(browser);
     await stageNarration(browser);
+    await stagePointers(browser);
     await productPages(browser);
     await avlLab(browser);
     await splayLab(browser);

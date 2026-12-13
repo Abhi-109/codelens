@@ -1,13 +1,50 @@
 # Animation visualizer: progress
 
 **Current phase:** Visualizer teaching (make it teach) — Task 0 (four programs +
-screenshot clarity audit), Task 1 (Output | Visualize toggle) and Task 2
-(why-sentences) done; data-shaped renderers are next.
+screenshot clarity audit), Task 1 (Output | Visualize toggle), Task 2
+(why-sentences) and Task 3 (index pointers on the data picture) done;
+moments are next.
 **Current milestone:** Focus is the default visualizer; Studio keeps every existing
 canvas and inspector behind one toggle. See `docs/redesign.md`.
 **Last updated:** 2026-12-13
 
 ## Visualizer teaching phase (started 2026-12-13)
+- **Task 3 — active pointers on the data picture.** The picture now answers
+  "which cell?". Two honest sources, both derived from the recorded trace and
+  the source through the safe evaluator, never guessed:
+  **P1** — every subscript link of the statement the step's line belongs to,
+  resolved in the current stack; each link of a chain becomes its own pointer
+  (`grid[r][c]` marks the row with `r` and the cell in it with `c`), labelled
+  with the expression as written (`i - 1`, `j + 1`). **P2** — standing index
+  variables: the source is scanned once per source string for subscripts that
+  are *exactly* a bare integer variable of the stack (`text[i]`, `s[left]`,
+  `grid[r]`), so `i` stays visible even on a line that never mentions it
+  (run-length line 6 still shows `i` pointing at `text[2]`).
+  New `src/animation/lineShape.js` export `lineReferences(source, line,
+  {env})` reuses the existing tokenizer to see references on compare/if/print
+  lines that `lineShape` (mutation-only) returns `unknown` for; `lineShape`
+  itself and its diff behavior are untouched. New
+  `src/visualizer/motion/pointers.js` turns those refs plus the frame env and
+  heap into plain facts; refusals are deliberate and tested — unevaluable
+  expression, out-of-range index, slice, string-literal key, any dict/set hop,
+  no binding → no marker. `plan.js` attaches `plan.pointers` as the stage's
+  own slot keys (`cell:`/`text:`), `view.js` maps them onto `slot.pointer` and
+  text-card cells, `MotionStage.jsx` renders a small accent pill under the
+  pointed cell/character with the label text as the signal (tokens only, both
+  themes; two names for one cell join as `left · right`).
+  New `src/visualizer/motion/pointers.test.mjs` (9 tests, added to the
+  `test:js` list; 1030 → 1043, README + badge updated) plus 4 `lineShape`
+  tests for the new export. New harness section `stagePointers` in
+  `tools/browser-check/run.mjs` (+13 checks): first step points at nothing,
+  standing `i` on a non-using line, `i - 1`/`i` on the right characters,
+  flood-fill's `r` and `c` links, `r=4` outside the grid → no pill, both
+  palindrome pointers, the joined middle label, and pill geometry inside the
+  stage and viewport. **check:browser 403/403.** Seven screenshots eyeballed
+  (key/standing/grid/pair steps in both themes, 390 px) — pills legible and
+  unclipped everywhere, 0 console errors. Honest limits reported: dict/set and
+  `for … in` current-element pointers stay unmarked (no safe evidence), and
+  the 8 first-step "no picture" captures remain — they are Task 4's
+  pending-change presentation.
 - **Task 2 — the why-sentence on every step.** New
   `src/visualizer/motion/narration.js`: `narrate(plan, stage)` returns the one
   plain sentence for the current step. Precedence is deliberate — the motion
