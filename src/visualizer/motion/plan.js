@@ -31,6 +31,8 @@ import { getTraceIndex } from "../../tracer/traceIndex.js";
 import { showValue } from "../../tracer/values.js";
 import { isSpeed } from "../playback.js";
 import { finalizedCells } from "./finality.js";
+import { pointerTargets } from "./pointers.js";
+import { textCellKey } from "./text.js";
 
 /** How the cursor reached this index. Only the two adjacent transitions animate. */
 export const MOTION_TRANSITION = Object.freeze({
@@ -423,6 +425,19 @@ export function planMotion(
     feedbackOperations,
     feedbackPreviousState: feedbackState,
     nodes: motionNodes(state),
+    // Which cells this step points at: the subscripts of the line it runs,
+    // plus every bare index variable of the stack, as this stage's own slot
+    // keys. Built from the same source and recorded frame values as the head
+    // and the narration, so a label under a cell cannot disagree with them.
+    pointers: pointerTargets({ source, line, frames: state.frames, heap: state.heap }).map(
+      (fact) =>
+        fact.kind === "cell"
+          ? {
+              key: motionTargetKey({ kind: "cell", objectId: fact.objectId, index: fact.index }),
+              label: fact.label,
+            }
+          : { key: textCellKey(fact.frameId, fact.name, fact.index), label: fact.label },
+    ),
   };
 }
 

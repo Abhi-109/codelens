@@ -19,6 +19,19 @@ export const CHARACTER_GLYPH = Object.freeze({
   "\t": "⇥",
 });
 
+/**
+ * The stable key of a recorded string variable's character card, and of one
+ * cell inside it. The index pointers build the same keys, so the label under
+ * a character and the card it names cannot drift apart.
+ */
+export function textCardKey(frameId, name) {
+  return `text:${frameId}:${name}`;
+}
+
+export function textCellKey(frameId, name, index) {
+  return `${textCardKey(frameId, name)}:${index}`;
+}
+
 /** The characters of a recorded string, bounded, with their indices. */
 export function textCells(value, max = MAX_TEXT_CELLS) {
   const characters = Array.from(String(value ?? ""));
@@ -64,7 +77,7 @@ export function textCards(scalars, { maxCards = MAX_TEXT_CARDS } = {}) {
     eligible += 1;
     if (cards.length >= maxCards) continue;
 
-    const key = `text:${tile.frameId}:${tile.name}`;
+    const key = textCardKey(tile.frameId, tile.name);
     const cells = textCells(raw.value);
     cards.push({
       key,
@@ -74,7 +87,7 @@ export function textCards(scalars, { maxCards = MAX_TEXT_CARDS } = {}) {
       valueType: "str",
       text: tile.text,
       length: cells.length,
-      chars: cells.chars.map((cell) => ({ ...cell, key: `${key}:${cell.index}` })),
+      chars: cells.chars.map((cell) => ({ ...cell, key: textCellKey(tile.frameId, tile.name, cell.index) })),
       hidden: cells.hidden,
       changed: Boolean(tile.changed),
       highlighted: Boolean(tile.highlighted),
